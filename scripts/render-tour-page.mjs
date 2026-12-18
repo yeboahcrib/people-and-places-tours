@@ -69,7 +69,10 @@ function renderItinerary(tour) {
     .sort((a, b) => Number(a.day) - Number(b.day));
   if (!days.length) return '';
   const items = days.map(day => {
-    const meals = (day.meals || []).filter(Boolean);
+    // Storyblok's meals field is an option list, so it stores "breakfast";
+    // the committed copy says "Breakfast". The line reads the same either way.
+    const meals = (day.meals || []).filter(Boolean)
+      .map(meal => meal.charAt(0).toUpperCase() + meal.slice(1));
     const mealsLine = meals.length
       ? `\n          <div class="meals">${MEALS_ICON}Meals included: ${escapeHtml(meals.join(', '))}</div>`
       : '';
