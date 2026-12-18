@@ -53,10 +53,49 @@ function heroImageFor(tour) {
   return card.replace(/([?&])w=\d+/, '$1w=1920').replace(/&h=\d+/, '');
 }
 
+/* A day-by-day itinerary, for the trips that have one.
+ *
+ * Until now only Just Go Ghana carried days, and only because its page is
+ * written by hand — both CMS schemas have modelled `itinerary[]` all along
+ * with nothing to render it. The markup is the committed page's, so the two
+ * read the same, and script.js already opens and closes `.day-item`. A tour
+ * without days renders nothing rather than an empty heading. */
+const MEALS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'
+  + '<path d="M3 2v7a3 3 0 0 0 6 0V2"/><path d="M6 9v13"/><path d="M18 2c-1.7 1.2-2.5 3.2-2.5 6 0 2 .8 3.4 2.5 4v10"/></svg>';
+
+function renderItinerary(tour) {
+  const days = (tour.itinerary || [])
+    .filter(day => day && day.title && day.description)
+    .sort((a, b) => Number(a.day) - Number(b.day));
+  if (!days.length) return '';
+  const items = days.map(day => {
+    const meals = (day.meals || []).filter(Boolean);
+    const mealsLine = meals.length
+      ? `\n          <div class="meals">${MEALS_ICON}Meals included: ${escapeHtml(meals.join(', '))}</div>`
+      : '';
+    return `
+      <div class="day-item">
+        <div class="day-header">
+          <h3><span class="day-number">DAY ${escapeHtml(day.day)}</span> ${escapeHtml(day.title)}</h3>
+          <span class="day-arrow faq-q-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+        </div>
+        <div class="day-body">
+          <p>${escapeHtml(day.description)}</p>${mealsLine}
+        </div>
+      </div>`;
+  }).join('\n');
+  return `<div class="section-label">Day by Day Itinerary</div>
+    <h2>Your ${escapeHtml(days.length)}-Day Journey</h2>
+    <div class="itinerary">${items}
+    </div>`;
+}
+
 // Matches the catalogue's formatting so a page never shows $400 beside $400.00.
 const formatMoney = value => (typeof value === 'number'
   ? `$${value.toLocaleString('en-US')}`
   : String(value ?? ''));
+
+const DAY_TOUR_PRICE_NOTE = 'Prices are for groups of three or more. Solo travellers and pairs pay $20–30 more per person, depending on the tour.';
 
 const CHEVRON = '<span class="faq-q-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>';
 
@@ -189,11 +228,19 @@ export function renderTourPage({template, tour, catalogue}) {
           `<div class="price-option"><strong>${escapeHtml(formatMoney(option.price))}</strong> ${escapeHtml(option.label)}</div>`,
         ).join('')}</div>`
       : '',
-    GROUP_NOTE: tour.groupSizeNote
-      ? `<div class="price-group-note">${escapeHtml(tour.groupSizeNote)}</div>`
-      : '',
+    // The small print under the price. Day tours share one sentence, which
+    // used to be hard-coded into the template and so appeared on the
+    // multi-day pages too, promising a $20-30 supplement on a trip costing
+    // thousands. A tour with its own note always wins; a multi-day trip
+    // without one says nothing rather than something untrue.
+    GROUP_NOTE: (() => {
+      const note = tour.groupSizeNote
+        || ((tour.categories || []).includes('multi-day') ? '' : DAY_TOUR_PRICE_NOTE);
+      return note ? `<div class="price-group-note">${escapeHtml(note)}</div>` : '';
+    })(),
     TRIP_DETAILS: renderTripDetails(tour),
     FAQS: renderFaqs(tour.faqs),
+    ITINERARY: renderItinerary(tour),
     GALLERY: renderGallery(tour),
     ALSO_CARDS: renderAlsoCards(tour, catalogue),
   };

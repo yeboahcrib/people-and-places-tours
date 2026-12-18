@@ -39,6 +39,9 @@ export const STORYBLOK_TOUR_AUTHORITY = Object.freeze({
   // Approved photography still missing. Each has a Storyblok draft; none of
   // them may be promoted on that basis alone.
   'accra-food': 'pending',
+  // Added December 2026. Its story and photographs are still being made, so
+  // the committed catalogue carries it until both exist.
+  'ghana-at-70': 'pending',
   'volta-community': 'pending',
   'just-go-ghana': 'pending',
 });

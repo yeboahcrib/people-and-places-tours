@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {INTERNAL_PAGES, SHELL_LESS_PAGES} from '../scripts/shared-shell.mjs';
 import {loadLocalTours} from '../scripts/local-render-source.mjs';
+import {STORYBLOK_MULTI_DAY_REGISTRY} from '../scripts/storyblok-tour-source.mjs';
 
 const output = new URL('../dist/', import.meta.url);
 const outputPath = decodeURIComponent(output.pathname);
@@ -190,13 +191,21 @@ const STORYBLOK_STANDARD_TOUR_STATES = new Set([
 
 // The local registry owns public routes. Phase 3C may replace a standard
 // tour's content at build time, but it must never infer or change the route
-// from a Storyblok folder or story slug. Just Go Ghana deliberately stays out
-// of this registry because it remains a future multi-day-tour migration.
+// from a Storyblok folder or story slug. The multi-day trips stay out of this
+// registry: they run through their own gate, behind their own flag, and the
+// set is read from that registry rather than named here — there are two of
+// them now that Ghana at 70 exists.
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const localTourRegistry = await loadLocalTours(projectRoot);
+const multiDaySlugs = new Set(STORYBLOK_MULTI_DAY_REGISTRY.map(entry => entry.slug));
+const multiDayTours = localTourRegistry.filter(tour => multiDaySlugs.has(tour.slug));
+// Just Go Ghana keeps its own checks below: its page is written by hand
+// rather than generated, which no other tour's is.
 const justGoGhana = localTourRegistry.find(tour => tour.slug === 'just-go-ghana');
-const standardTours = localTourRegistry.filter(tour => tour.slug !== 'just-go-ghana');
 assert(justGoGhana, 'tours.js no longer contains the separately managed Just Go Ghana tour');
+const standardTours = localTourRegistry.filter(tour => !multiDaySlugs.has(tour.slug));
+assert.equal(multiDayTours.length, multiDaySlugs.size,
+  'tours.js is missing a tour the multi-day registry names');
 assert(standardTours.length > 0, 'tours.js has no standard tours to validate');
 
 assert(health.storyblokStandardTourSources
@@ -207,7 +216,7 @@ const storyblokStandardTourSources = health.storyblokStandardTourSources;
 assert.deepEqual(
   Object.keys(storyblokStandardTourSources).sort(),
   standardTours.map(tour => tour.slug).sort(),
-  'Storyblok build health must cover exactly the standard-tour registry, never Just Go Ghana',
+  'Storyblok build health must cover exactly the standard-tour registry, never a multi-day tour',
 );
 for (const tour of standardTours) {
   assert(STORYBLOK_STANDARD_TOUR_STATES.has(storyblokStandardTourSources[tour.slug]),

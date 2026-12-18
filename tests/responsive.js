@@ -26,6 +26,7 @@ const pages = [
   '/travel-information.html',
   '/cape-coast-day-tour.html',
   '/volta-community-tour.html',
+  '/ghana-at-70.html',
 ];
 
 function assert(condition, message) {

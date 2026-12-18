@@ -22,7 +22,7 @@ const registrySlugs = [
 ].sort();
 assert.deepEqual(Object.keys(STORYBLOK_TOUR_AUTHORITY).sort(), registrySlugs,
   'the authority registry must name every migrated product and no others');
-assert.equal(registrySlugs.length, 13);
+assert.equal(registrySlugs.length, 14);
 for (const value of Object.values(STORYBLOK_TOUR_AUTHORITY)) {
   assert(['authoritative', 'pending'].includes(value), 'only two states are allowed');
 }

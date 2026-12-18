@@ -1012,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const contactMethod = contactForm.querySelector('#contact-method');
     const phone = contactForm.querySelector('#phone');
-    const overnightTours = new Set(['custom', 'just-go-ghana']);
+    const overnightTours = new Set(['custom', 'just-go-ghana', 'ghana-at-70']);
     const setConditionalVisibility = (elements, visible) => {
       elements.filter(Boolean).forEach(element => {
         element.toggleAttribute('data-conditional-hidden', !visible);

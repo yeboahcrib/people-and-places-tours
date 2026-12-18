@@ -1,6 +1,34 @@
 (function () {
   window.PEOPLE_PLACES_TOURS = [
     {
+      slug: 'ghana-at-70',
+      title: 'Ghana at 70',
+      homeTitle: 'Ghana at 70 - 8 Days',
+      detailUrl: 'ghana-at-70.html',
+      price: '$3,200',
+      priceUnit: 'Per Person',
+      duration: '8 Days / 7 Nights',
+      groupSize: 'Any group size',
+      location: 'Accra, Cape Coast, Elmina',
+      destination: 'accra',
+      categories: ['multi-day', 'culture', 'heritage', 'craft'],
+      vibes: ['Multi-Day', 'Heritage'],
+      badge: 'Featured',
+      // Stand-in photograph, and ours: the Door of No Return is day four of
+      // this trip. Replace with the trip's own card photo in Storyblok once
+      // the shoot lands; the catalogue entry is the fallback, not the source.
+      image: 'assets/photos/moment-door-of-no-return.jpg',
+      packageImage: 'assets/photos/moment-door-of-no-return.jpg',
+      alt: 'Two guests at the Door of No Return at Cape Coast Castle',
+      description: 'Ghana turns seventy in 2027, and this is eight days built around that: the independence landmarks in Accra, a kente loom and a portrait session, the castles at Cape Coast and Elmina, a batik workshop, and the open country of Shai Hills and the Volta.',
+      packageDescription: 'Eight days for the seventieth year of independence: Nkrumah and Black Star Square, kente and batik, Assin Manso and the Door of No Return, Shai Hills and the Volta. Travel in March to be here for Independence Day, or any month of 2027.',
+      commandSummary: 'Black Star Square, Cape Coast, Elmina, Shai Hills',
+      groupSizeNote: 'The price is for two people sharing a room. Solo travellers pay a single-room supplement, or we can quote a three-star alternative.',
+      homeFeatured: true,
+      homeOrder: 1,
+      packageOrder: 0
+    },
+    {
       slug: 'just-go-ghana',
       title: 'Just Go Ghana',
       homeTitle: 'Just Go Ghana - 8 Days',
@@ -21,8 +49,8 @@
       packageDescription: 'An immersive 8-day Ghana journey with culture, nature, heritage, accommodation, meals, local guides, and airport transfers handled for you.',
       commandSummary: 'Accra, Cape Coast, Kumasi, Volta Lake, culture and nature',
       homeFeatured: true,
-      homeOrder: 1,
-      packageOrder: 0
+      homeOrder: 2,
+      packageOrder: 1
     },
     {
       slug: 'accra-city',
@@ -43,7 +71,7 @@
       description: 'Drumming and craft at the Art Centre, then Independence Square, the Kwame Nkrumah Memorial Park and the National Museum. Accra\'s story in a half day, told by someone who lives here.',
       packageDescription: 'Visit Makola Market, the National Museum, Kwame Nkrumah Mausoleum, and the historic Jamestown lighthouse in one epic half-day circuit.',
       commandSummary: 'Art Centre drumming, Independence Square, Nkrumah Park',
-      packageOrder: 1
+      packageOrder: 2
     },
     {
       slug: 'accra-food',
@@ -86,7 +114,7 @@
       packageDescription: 'Cape Coast Castle, its dungeons and the Door of No Return, where captured Africans were held before being forced onto ships. Your host gives you the history before you go in, and room afterwards.',
       commandSummary: 'Assin Manso, Cape Coast Castle, Door of No Return',
       homeFeatured: true,
-      homeOrder: 2,
+      homeOrder: 3,
       packageOrder: 4
     },
     {
@@ -130,7 +158,7 @@
       packageDescription: 'Where the Volta River meets the Atlantic. Glide through mangroves, spot river birds, and unwind on one of Ghana\'s most beautiful beaches.',
       commandSummary: 'Vume pottery, island hopping, Coconut and Crocodile Islands',
       homeFeatured: true,
-      homeOrder: 4,
+      homeOrder: 5,
       packageOrder: 8
     },
     {
@@ -197,7 +225,7 @@
       packageDescription: 'Wildlife reserve safari, baboon encounters, crocodile sightings, and a sunset boat cruise on the Volta River. One day, everything.',
       commandSummary: 'Wildlife reserve, baboons, Akosombo boat cruise',
       homeFeatured: true,
-      homeOrder: 3,
+      homeOrder: 4,
       packageOrder: 11
     },
     {

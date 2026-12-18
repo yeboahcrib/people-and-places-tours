@@ -88,9 +88,10 @@ for (const tracker of ['gtag(', 'googletagmanager', 'google-analytics', 'documen
 }
 
 // The deposit was the site's oldest source of contradiction - a flat $400 in
-// one place and 30% of the trip price in another. One figure now secures
-// every trip, and a percentage reappearing anywhere means that drift has
-// started again.
+// one place and 30% of the trip price in another. The figures are now stated
+// as amounts rather than percentages, and every trip that differs from the
+// usual $400 says so by name: Ghana at 70 secures with $300. A percentage
+// reappearing anywhere means that drift has started again.
 const bookingTermsText = JSON.stringify(all.bookingTerms);
 assert(bookingTermsText.includes('$400 per person'), 'the booking terms lost the securing payment');
 assert(

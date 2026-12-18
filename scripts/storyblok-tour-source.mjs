@@ -588,6 +588,7 @@ const MULTI_DAY_DIRECTORY = 'tours/multi-day-experiences';
 
 export const STORYBLOK_MULTI_DAY_REGISTRY = Object.freeze([
   Object.freeze({slug: 'just-go-ghana', fullSlug: MULTI_DAY_DIRECTORY + '/just-go-ghana'}),
+  Object.freeze({slug: 'ghana-at-70', fullSlug: MULTI_DAY_DIRECTORY + '/ghana-at-70'}),
 ]);
 
 function itineraryDays(value) {

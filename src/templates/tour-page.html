@@ -50,6 +50,21 @@
     .fun-facts h3{font-family:'Archivo Black',sans-serif;font-size:var(--text-4xl);color:var(--dark);margin-bottom:1rem;}
     .fun-facts ol{padding-left:1.25rem;}
     .fun-facts li{color:#555;font-size:var(--text-md);line-height:1.8;margin-bottom:.6rem;}
+    /* ITINERARY — the rules the committed Just Go Ghana page uses, so a generated
+       multi-day page and a written one read the same. script.js already opens
+       and closes .day-item. */
+    .itinerary{margin-bottom:3rem;}
+    .day-item{border-bottom:1px solid #eee;}
+    .day-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0;cursor:pointer;}
+    .day-header h3{font-size:var(--text-md);font-weight:600;color:var(--dark);}
+    .day-number{font-family:'Archivo Black',sans-serif;font-size:var(--text-xl);color:var(--yellow);margin-right:.75rem;}
+    .day-arrow{font-size:var(--text-lg);color:#aaa;transition:transform .2s;}
+    .day-body{display:none;padding-bottom:1.25rem;}
+    .day-body p{color:#555;font-size:var(--text-lg);line-height:1.8;}
+    .day-body .meals{margin-top:.75rem;font-size:var(--text-sm);color:var(--yellow);font-weight:600;display:flex;align-items:center;gap:.5rem;}
+    .day-body .meals svg{width:16px;height:16px;flex:none;}
+    .day-item.open .day-arrow svg{transform:rotate(180deg);}
+    .day-item.open .day-body{display:block;}
     .inc-exc{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:3rem;}
     .inc-exc h3{font-family:'Archivo Black',sans-serif;font-size:var(--text-3xl);margin-bottom:1rem;color:var(--dark);}
     .inc-list,.exc-list{list-style:none;}
@@ -200,6 +215,8 @@
       <ol>{{FUN_FACTS}}</ol>
     </div>
 
+    {{ITINERARY}}
+
     <div class="section-label">What's Covered</div>
     <div class="inc-exc">
       <div>
@@ -219,7 +236,6 @@
       <div class="price-label">Starting at</div>
       <div class="big-price">{{PRICE}}</div>
       <div class="price-sub">{{PRICE_SUB}}</div>
-      <div class="price-group-note">Prices are for groups of three or more. Solo travellers and pairs pay $20&ndash;30 more per person, depending on the tour.</div>
       {{GROUP_NOTE}}
       {{PRICE_OPTIONS}}
       <div class="booking-btns">
