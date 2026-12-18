@@ -694,6 +694,11 @@ export function mapStoryblokMultiDayTour({story, baseTour, expectedFullSlug}) {
     excluded,
     faqs,
     itinerary,
+    // The two fields a generated multi-day page reads that the hand-written
+    // one never needed. Optional on purpose: the component does not carry
+    // them yet, and until it does the committed copy stands.
+    pageIntro: optionalText(content, 'page_intro'),
+    funFacts: listItems(content.good_to_know, {minimum: 1, maximum: 6}),
     socialImage: storyblokImageUrl(cardImage, SOCIAL_IMAGE.width, SOCIAL_IMAGE.height),
   });
 }
