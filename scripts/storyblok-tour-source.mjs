@@ -603,7 +603,16 @@ function itineraryDays(value) {
     const meals = Array.isArray(block.meals)
       ? block.meals.map(meal => text(meal)).filter(Boolean)
       : [];
-    days.push({day, title, description, meals: meals.map(meal => meal.charAt(0).toUpperCase() + meal.slice(1))});
+    days.push({
+      day,
+      title,
+      // What kind of day it is and where, as the itinerary states it. Optional:
+      // a day that carries neither simply renders its title alone.
+      theme: text(block.theme) || undefined,
+      location: text(block.location) || undefined,
+      description,
+      meals: meals.map(meal => meal.charAt(0).toUpperCase() + meal.slice(1)),
+    });
   }
   // The page numbers the days, so an out-of-order or gapped list would render a
   // trip that reads as though a day were missing.

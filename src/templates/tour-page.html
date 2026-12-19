@@ -55,8 +55,11 @@
        and closes .day-item. */
     .itinerary{margin-bottom:3rem;}
     .day-item{border-bottom:1px solid #eee;}
-    .day-header{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0;cursor:pointer;}
+    .day-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.25rem 0;cursor:pointer;}
     .day-header h3{font-size:var(--text-md);font-weight:600;color:var(--dark);}
+    /* The itinerary names each day; this line says what kind of day it is and
+       where, so a shut accordion still places you. */
+    .day-meta{margin-top:.35rem;font-size:var(--text-xs);letter-spacing:.08em;text-transform:uppercase;color:#777;}
     .day-number{font-family:'Archivo Black',sans-serif;font-size:var(--text-xl);color:var(--yellow);margin-right:.75rem;}
     .day-arrow{font-size:var(--text-lg);color:#aaa;transition:transform .2s;}
     .day-body{display:none;padding-bottom:1.25rem;}

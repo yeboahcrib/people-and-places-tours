@@ -73,13 +73,17 @@ function renderItinerary(tour) {
     // the committed copy says "Breakfast". The line reads the same either way.
     const meals = (day.meals || []).filter(Boolean)
       .map(meal => meal.charAt(0).toUpperCase() + meal.slice(1));
+    const meta = [day.theme, day.location].filter(Boolean).join(' \u00b7 ');
+    const metaLine = meta ? `\n            <div class="day-meta">${escapeHtml(meta)}</div>` : '';
     const mealsLine = meals.length
       ? `\n          <div class="meals">${MEALS_ICON}Meals included: ${escapeHtml(meals.join(', '))}</div>`
       : '';
     return `
       <div class="day-item">
         <div class="day-header">
-          <h3><span class="day-number">DAY ${escapeHtml(day.day)}</span> ${escapeHtml(day.title)}</h3>
+          <div class="day-heading">
+            <h3><span class="day-number">DAY ${escapeHtml(day.day)}</span> ${escapeHtml(day.title)}</h3>${metaLine}
+          </div>
           <span class="day-arrow faq-q-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
         </div>
         <div class="day-body">
