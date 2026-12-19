@@ -23,7 +23,7 @@
       description: "Celebrate 70 years of Ghana's independence through a private journey connecting history, African diaspora heritage, living traditions, contemporary fashion, local cuisine and the natural beauty of Ghana.",
       packageDescription: "A private journey connecting history, African diaspora heritage, living traditions, contemporary fashion, local cuisine and the natural beauty of Ghana. Flexible departure dates throughout March 2027.",
       commandSummary: 'Black Star Square, Cape Coast, Elmina, Shai Hills',
-      groupSizeNote: 'The price is for two people sharing a room. Solo travellers pay a single-room supplement, or we can quote a three-star alternative.',
+      groupSizeNote: 'The price is for two people sharing a room. Solo travellers pay a single-room supplement; ask us and we will quote it.',
       homeFeatured: true,
       homeOrder: 1,
       packageOrder: 0
