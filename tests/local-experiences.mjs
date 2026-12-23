@@ -41,11 +41,7 @@ for (const experience of local.experiences) {
 }
 assert(rendered.includes('groups of four or more'), 'the minimum group size did not render');
 
-// The package's free day offers these already; it should point at them.
-const packagePage = await readFile(new URL('../just-go-ghana.html', import.meta.url), 'utf8');
-assert(
-  packagePage.includes('packages.html#add-ons'),
-  'the package free day no longer links to the add-ons it offers',
-);
+// The package page links to these from its free day. That page is generated
+// from the CMS now, so the check lives in tests/build-output.mjs.
 
 console.log(`Add-on experience checks passed (${local.experiences.length} experiences).`);

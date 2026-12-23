@@ -555,12 +555,12 @@ for (const location of locations) {
   }
 }
 
-// just-go-ghana.html is hand-authored rather than generated, so its related
-// cards carry prices typed in by hand. They drifted: the page offered Shai
-// Hills at $130 and Accra City at $100 while the catalogue had moved to $140
-// and $110, so a visitor clicking through met a different price than the one
-// that brought them. Every price a committed page states about another tour
-// must match what that tour actually costs.
+// Just Go Ghana's related cards once carried prices typed in by hand, and they
+// drifted: the page offered Shai Hills at $130 and Accra City at $100 while
+// the catalogue had moved to $140 and $110, so a visitor clicking through met
+// a different price than the one that brought them. The page is generated from
+// the catalogue now, which should make that impossible — the check stays
+// because it is cheap and it is the one that caught it.
 {
   const catalogue = await readFile(new URL('../tours.js', import.meta.url), 'utf8');
   const priceOf = slug => {
@@ -712,6 +712,15 @@ for (const location of locations) {
     assert(!/<p class="deposit-note"/.test(page),
       `${tour.detailUrl} is a day tour and must not promise a deposit`);
   }
+}
+
+// The package's free day offers the add-on experiences, so it must point at
+// them. This used to read the committed page; the page is generated now, and
+// the build rewrites internal links to their clean form.
+{
+  const page = await readFile(join(outputPath, 'just-go-ghana.html'), 'utf8');
+  assert(/href="packages(?:\.html)?#add-ons"/.test(page),
+    'the package free day no longer links to the add-ons it offers');
 }
 
 console.log('Build output and availability checks passed.');
