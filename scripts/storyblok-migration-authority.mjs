@@ -25,6 +25,8 @@
 
 export const STORYBLOK_TOUR_AUTHORITY = Object.freeze({
   // Migrated, asset-ready, and passing the content gate.
+  // Added December 2026; story published and photographed 23 December.
+  'ghana-at-70': 'authoritative',
   'accra-city': 'authoritative',
   'cape-coast': 'authoritative',
   'kumasi': 'authoritative',
@@ -39,9 +41,6 @@ export const STORYBLOK_TOUR_AUTHORITY = Object.freeze({
   // Approved photography still missing. Each has a Storyblok draft; none of
   // them may be promoted on that basis alone.
   'accra-food': 'pending',
-  // Added December 2026. Its story and photographs are still being made, so
-  // the committed catalogue carries it until both exist.
-  'ghana-at-70': 'pending',
   'volta-community': 'pending',
   'just-go-ghana': 'pending',
 });

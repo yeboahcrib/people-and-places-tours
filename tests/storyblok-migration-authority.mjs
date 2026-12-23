@@ -32,7 +32,7 @@ for (const value of Object.values(STORYBLOK_TOUR_AUTHORITY)) {
 for (const slug of ['accra-food', 'volta-community', 'just-go-ghana']) {
   assert.equal(authorityFor(slug), 'pending', `${slug} is asset-blocked and must stay pending`);
 }
-assert.equal(Object.values(STORYBLOK_TOUR_AUTHORITY).filter(v => v === 'authoritative').length, 10);
+assert.equal(Object.values(STORYBLOK_TOUR_AUTHORITY).filter(v => v === 'authoritative').length, 11);
 // An unknown slug must never be treated as owned by Storyblok.
 assert.equal(authorityFor('not-a-tour'), 'pending');
 assert.equal(isAuthoritative('cape-coast'), true);

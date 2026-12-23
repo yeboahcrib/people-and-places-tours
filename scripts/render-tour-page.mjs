@@ -49,6 +49,13 @@ function heroImageFor(tour) {
   if (card.includes('cdn.sanity.io')) {
     return card.replace(/([?&])w=\d+/, '$1w=1920').replace(/([?&])h=\d+/, '$1h=1344');
   }
+  // A Storyblok card URL is a 1200x840 crop around the photo's focal point.
+  // The hero band is 1920x400, so the card crop would be stretched across it
+  // and cropped again by the browser, which ignores the focal point. Ask for
+  // the band's own crop instead, at twice its width for a dense screen.
+  if (/^https:\/\/a\.storyblok\.com\//.test(card) && /\/m\/\d+x\d+\//.test(card)) {
+    return card.replace(/\/m\/\d+x\d+\//, '/m/2400x500/');
+  }
   if (!card.includes('images.unsplash.com')) return card;
   return card.replace(/([?&])w=\d+/, '$1w=1920').replace(/&h=\d+/, '');
 }
@@ -207,7 +214,9 @@ export function renderTourPage({template, tour, catalogue}) {
     TAGS: (tour.vibes || []).slice(0, 2).map(vibe => `<span class="tag">${escapeHtml(vibe)}</span>`).join(''),
     META_ROW: metaRow,
     HERO_IMAGE: escapeHtml(heroImageFor(tour)),
-    HERO_ALT: escapeHtml(tour.heroAlt || ''),
+    // A CMS tour carries one photograph and one description of it, so the
+    // hero falls back to the card's alt rather than shipping an empty one.
+    HERO_ALT: escapeHtml(tour.heroAlt || tour.alt || ''),
     HEADLINE: escapeHtml(tour.pageHeadline || tour.title),
     // Some pages carry two or three paragraphs, not one. Losing the second was
     // the first thing the generated-versus-written comparison caught.
