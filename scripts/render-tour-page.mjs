@@ -248,6 +248,16 @@ export function renderTourPage({template, tour, catalogue}) {
         || ((tour.categories || []).includes('multi-day') ? '' : DAY_TOUR_PRICE_NOTE);
       return note ? `<div class="price-group-note">${escapeHtml(note)}</div>` : '';
     })(),
+    // The securing payment. Only a trip that takes one has a note, so a day
+    // tour renders nothing rather than an empty panel. The figure is lifted
+    // into <strong> so it reads at a glance, as it does on the committed
+    // Just Go Ghana page this card is modelled on.
+    DEPOSIT_NOTE: (() => {
+      const note = (tour.depositNote || '').trim();
+      if (!note) return '';
+      const marked = escapeHtml(note).replace(/\$[0-9,]+(?:\s+per\s+person)?/, match => `<strong>${match}</strong>`);
+      return `<p class="deposit-note">${marked}</p>`;
+    })(),
     TRIP_DETAILS: renderTripDetails(tour),
     FAQS: renderFaqs(tour.faqs),
     ITINERARY: renderItinerary(tour),
