@@ -354,10 +354,11 @@ What this did not change: the site is still statically built and served. The
 webhook rebuilt it; it never made page views query Sanity.
 
 `SANITY_STUDIO_PROJECT_ID=30a0uykw` was set in the Cloudflare **Production**
-scope only. Nothing reads it since 23 December 2026, and leaving it set is what
-dropped Ghana at 70 from that day's first deploy — the catalogue came from
-Sanity's list of active tours, which did not have the new trip. **Delete it from
-the Production scope**; until then it is inert but misleading.
+scope only, and **the owner deleted it on 23 December 2026**. Leaving it set is
+what dropped Ghana at 70 from that day's first deploy — the catalogue came from
+Sanity's list of active tours, which did not have the new trip. Nothing in the
+build has read it since Sanity came out, so removing it changed no output; it
+is gone so the next person does not read it as a live dependency.
 
 ## Publishing from Storyblok
 
