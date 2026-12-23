@@ -39,6 +39,32 @@ function cardImageUrl(photo, width, height) {
 }
 
 
+/**
+ * Whether a trip is for sale is ours to decide, not the CMS's.
+ *
+ * `packageOrder` is what puts a tour in the packages grid, the enquiry
+ * dropdown, site search and the sitemap, and every Storyblok record supplies
+ * one. So a tour withdrawn from sale by dropping that field in the committed
+ * catalogue came straight back the moment the CMS record was applied over it —
+ * the published story is newer, and mergeDefined rightly lets it win.
+ *
+ * `detailOnly` is the catalogue saying the trip is not sold. It survives the
+ * merge because Storyblok has no such field, and this strips the order back
+ * off afterwards, so republishing a withdrawn story cannot quietly put it back
+ * in front of people. The page still builds: withdrawn is not deleted.
+ */
+function enforceWithdrawals(tours, localTours) {
+  const withdrawn = new Set((localTours || [])
+    .filter(tour => tour?.detailOnly === true)
+    .map(tour => tour.slug));
+  if (withdrawn.size === 0) return tours;
+  return tours.map(tour => {
+    if (!withdrawn.has(tour?.slug) || tour.packageOrder === undefined) return tour;
+    const {packageOrder, ...rest} = tour;
+    return rest;
+  });
+}
+
 export async function loadTourContent({
   localTours,
   env = process.env,
@@ -81,7 +107,7 @@ export async function loadTourContent({
   });
 
   return {
-    tours: storyblokMultiDay.tours,
+    tours: enforceWithdrawals(storyblokMultiDay.tours, localTours),
     source,
     storyblokStandardTourSources: storyblok.sourcesBySlug,
     storyblokStandardTourSummary: storyblok.summary,
