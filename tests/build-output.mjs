@@ -685,4 +685,33 @@ for (const location of locations) {
   assert.equal((about.match(/class="team-photo has-photo"/g) || []).length, photographed, 'one About portrait per photographed founder');
 }
 
+// ── The securing payment reaches the booking card ─────────────────────
+//
+// Ghana at 70 shipped with its $300 stated only in the questions, three
+// screens below the price, because the generated template had no slot for the
+// note its CMS record carried. A figure held in the CMS and never rendered is
+// the same to a traveller as no figure at all, so this checks the built page
+// rather than the content behind it.
+{
+  const {multiDayDeposits} = await import('../scripts/multi-day-deposits.mjs');
+  const catalogue = await loadLocalTours(projectRoot);
+  for (const trip of multiDayDeposits(catalogue)) {
+    const file = catalogue.find(tour => tour.slug === trip.slug).detailUrl;
+    const page = await readFile(join(outputPath, file), 'utf8');
+    const note = page.match(/<p class="deposit-note">([\s\S]*?)<\/p>/);
+    assert(note, `${file} states no securing payment in its booking card`);
+    const figure = note[1].replace(/<[^>]*>/g, '').match(/\$([0-9,]+)/);
+    assert(figure, `${file} has a deposit note that names no figure`);
+    assert.equal(Number(figure[1].replace(/,/g, '')), trip.amount,
+      `${file} shows ${figure[0]} and the catalogue says $${trip.amount}`);
+  }
+
+  // A day tour is paid in full, so it must not grow one of these panels.
+  for (const tour of catalogue.filter(entry => !(entry.categories || []).includes('multi-day')).slice(0, 4)) {
+    const page = await readFile(join(outputPath, tour.detailUrl), 'utf8');
+    assert(!/<p class="deposit-note"/.test(page),
+      `${tour.detailUrl} is a day tour and must not promise a deposit`);
+  }
+}
+
 console.log('Build output and availability checks passed.');
