@@ -706,6 +706,19 @@ for (const location of locations) {
   }
 }
 
+// Two guest reviews lived only in the hand-written page and nowhere else on
+// the site, so generating it could have deleted them quietly. They are content
+// now, and the page has to show them with the names behind them.
+{
+  const page = await readFile(join(outputPath, 'just-go-ghana.html'), 'utf8');
+  const quotes = [...page.matchAll(/<div class="testimonial">([\s\S]*?)<\/div>/g)].map(match => match[1]);
+  assert(quotes.length >= 2, 'Just Go Ghana lost the guest quotes its page carried');
+  for (const quote of quotes) {
+    assert(/<strong>&mdash; \S/.test(quote), 'a guest quote is unattributed');
+    assert(/aria-label="Rated [1-5] out of 5"/.test(quote), 'a guest quote states no rating a screen reader can read');
+  }
+}
+
 // The hand-written page linked its free day straight to the add-ons section.
 // The generated page cannot: itinerary text comes from the CMS and is escaped,
 // so an editor cannot put a link inside a day. The link is gone rather than
