@@ -59,10 +59,12 @@ function assert(condition, message) {
       .filter(rect => rect.right > document.documentElement.clientWidth + 1 || rect.left < -1)
       .slice(0, 10),
   }));
-  // The catalogue size is whatever the build rendered, not a number frozen
-  // here: an editor switching a tour off in Sanity must not fail this suite.
-  const expectedTours = JSON.parse(readFileSync(join(DIST_ROOT, 'health.json'), 'utf8')).tourCount;
-  assert(Number.isInteger(expectedTours) && expectedTours > 0, 'dist/health.json has no usable tour count');
+  // Whatever the build rendered, not a number frozen here: an editor switching
+  // a tour off, or a tour being withdrawn from sale, must not fail this suite.
+  // It is the on-sale count rather than the catalogue size, because a withdrawn
+  // tour keeps its entry and its page but leaves the grid.
+  const expectedTours = JSON.parse(readFileSync(join(DIST_ROOT, 'health.json'), 'utf8')).toursOnSale;
+  assert(Number.isInteger(expectedTours) && expectedTours > 0, 'dist/health.json has no usable on-sale tour count');
   assert(packageState.cards === expectedTours, `JavaScript-free packages page has ${packageState.cards} tours, expected ${expectedTours}`);
   assert(packageState.detailLinks === expectedTours, 'JavaScript-free tour detail links are incomplete');
   assert(packageState.inquiryLinks === expectedTours, 'JavaScript-free inquiry links are incomplete');

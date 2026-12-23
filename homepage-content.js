@@ -117,7 +117,6 @@
           { label: 'Volta Day Tour', href: 'volta-tour.html' },
           { label: 'Quadbike & Waterfalls', href: 'quad-bike-tour.html' },
           { label: 'Kumasi Cultural Tour', href: 'kumasi-tour.html' },
-          { label: 'Just Go Ghana', href: 'just-go-ghana.html' },
         ],
       },
       cta: { label: 'Find Your Way Into Ghana', href: 'packages.html' },

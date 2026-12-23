@@ -122,7 +122,7 @@ const health = JSON.parse(await readFile(`${projectRoot}dist/health.json`, 'utf8
 // Backward compatibility: the flat contract an external monitor may watch.
 const LEGACY_FIELDS = [
   'status', 'service', 'revision', 'builtAt', 'siteUrl', 'botProtection',
-  'contentSource', 'tourContentSource', 'tourCount',
+  'contentSource', 'tourContentSource', 'tourCount', 'toursOnSale',
   'homepageContentSource', 'aboutContentSource', 'bookingContentSource',
   'policyContentSource', 'experienceContentSource',
   'storyblokStandardTourSources', 'storyblokStandardTourSummary',

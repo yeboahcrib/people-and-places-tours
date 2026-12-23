@@ -199,8 +199,8 @@ const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const localTourRegistry = await loadLocalTours(projectRoot);
 const multiDaySlugs = new Set(STORYBLOK_MULTI_DAY_REGISTRY.map(entry => entry.slug));
 const multiDayTours = localTourRegistry.filter(tour => multiDaySlugs.has(tour.slug));
-// Just Go Ghana keeps its own checks below: its page is written by hand
-// rather than generated, which no other tour's is.
+// Just Go Ghana is still in the catalogue, but withdrawn from sale on
+// 23 December 2026; the block further down asserts what withdrawal means.
 const justGoGhana = localTourRegistry.find(tour => tour.slug === 'just-go-ghana');
 assert(justGoGhana, 'tours.js no longer contains the separately managed Just Go Ghana tour');
 const standardTours = localTourRegistry.filter(tour => !multiDaySlugs.has(tour.slug));
@@ -358,10 +358,14 @@ assert.equal((generatedHome.match(/data-home-section=/g) || []).length, SECTION_
   `Homepage was not statically rendered with all ${SECTION_KEYS.length} built-in sections`);
 assert.equal((generatedHome.match(/<article class="trip-card/g) || []).length, 0, 'Homepage still contains featured tour cards');
 assert(Number.isInteger(health.tourCount) && health.tourCount > 0, 'health.json is missing a tour count');
+// The grid carries the tours on sale, which is not always the whole catalogue:
+// a withdrawn tour keeps its catalogue entry so its page can still be built
+// for anyone holding the link, and `packageOrder` is what says it is for sale.
+const onSaleTours = localTourRegistry.filter(tour => tour.packageOrder !== undefined);
 assert.equal(
   (generatedPackages.match(/<article class="tour-card/g) || []).length,
-  health.tourCount,
-  `Packages page was not built with all ${health.tourCount} tour cards`,
+  onSaleTours.length,
+  `Packages page was not built with all ${onSaleTours.length} tour cards on sale`,
 );
 
 // Checked against the built page, not the source: the injectors run at build
@@ -414,7 +418,9 @@ const locations = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+\/people-and-places
 // become a public route, and no single missing story can remove another tour's
 // card, detail page, or sitemap entry.
 const siteUrl = String(health.siteUrl).replace(/\/$/, '');
-for (const tour of standardTours) {
+// On sale only: a withdrawn tour has no card, no sitemap entry and no
+// canonical by design, and the block below asserts that instead.
+for (const tour of standardTours.filter(tour => tour.packageOrder !== undefined)) {
   const route = cleanRoute(tour.detailUrl);
   assert(await exists(tour.detailUrl),
     `the standard tour ${tour.slug} lost its existing detail output file ${tour.detailUrl}`);
@@ -428,30 +434,42 @@ for (const tour of standardTours) {
     `the ${tour.slug} detail page no longer declares its existing canonical route /${route}`);
 }
 
-// Just Go Ghana is explicitly out of Phase 3C. Its existing static page and
-// card still ship, but neither its content nor asset host may be replaced by a
-// standard-tour Storyblok record.
-{
-  const route = cleanRoute(justGoGhana.detailUrl);
-  assert(await exists(justGoGhana.detailUrl), 'Just Go Ghana lost its existing detail page');
-  const card = cardForSlug(generatedPackages, justGoGhana.slug);
-  assert(card.includes(`href="${route}"`), 'Just Go Ghana card changed its existing public route');
-  assert(card.includes(justGoGhana.title) && card.includes(justGoGhana.price),
-    'Just Go Ghana card content was unexpectedly changed during the standard-tour migration');
-  assert(sitemap.includes(`<loc>${siteUrl}/${route}</loc>`),
-    'Just Go Ghana lost its existing sitemap route');
-  const detail = await readFile(join(outputPath, justGoGhana.detailUrl), 'utf8');
-  assert(detail.includes('<h1>Just Go Ghana</h1>'),
-    'Just Go Ghana page content was unexpectedly replaced during the standard-tour migration');
-  // Written in Phase 3C, when the page was hand-written and no Storyblok asset
-  // had any business reaching it. The trip was promoted on 23 December 2026 and
-  // the page is generated now, so the opposite is what has to hold: the
-  // photograph an editor publishes is the photograph the page shows. What the
-  // guard was always protecting — the route, the card, the sitemap entry and
-  // the heading above — is asserted before this.
-  const detailBody = /<body[\s\S]*<\/body>/i.exec(detail)?.[0] ?? detail;
-  assert(detailBody.includes('a.storyblok.com'),
-    'Just Go Ghana is CMS-owned and its page shows no Storyblok photograph');
+// Withdrawing a tour is four behaviours, not one, and three of them are
+// invisible until someone checks. A tour with no `packageOrder` is off sale:
+// it leaves the packages grid, the enquiry dropdown and every other page's
+// related cards, and its page is marked noindex, which is what keeps it out of
+// the generated sitemap. The page itself must survive — that is the whole
+// point of withdrawing it this way rather than deleting it — so a visitor
+// holding the link still arrives somewhere real.
+for (const tour of localTourRegistry.filter(tour => tour.packageOrder === undefined)) {
+  const route = cleanRoute(tour.detailUrl);
+  assert(tour.detailOnly === true,
+    `${tour.slug} has no packageOrder, so it is off sale, but it is not marked detailOnly — `
+    + 'if that is deliberate say so in tours.js, and if it is not, give it a packageOrder');
+  assert(await exists(tour.detailUrl),
+    `the withdrawn tour ${tour.slug} lost its page, which old links still point at`);
+  const detail = await readFile(join(outputPath, tour.detailUrl), 'utf8');
+  assert.match(detail, /name="robots"[^>]*noindex/i,
+    `the withdrawn tour ${tour.slug} is still inviting search engines to its page`);
+  // No Product record either: a price in a rich result for a trip nobody can
+  // book is worse than no rich result, and a noindex page has no canonical for
+  // one to be anchored to — which is what the structured-data suite checks.
+  assert(!/"@type":\s*"Product"/.test(detail),
+    `the withdrawn tour ${tour.slug} still offers a Product record to search engines`);
+  assert(!sitemap.includes(`<loc>${siteUrl}/${route}</loc>`),
+    `the withdrawn tour ${tour.slug} is still advertised in the sitemap`);
+  assert(!new RegExp(`data-tour-slug="${tour.slug}"`).test(generatedPackages),
+    `the withdrawn tour ${tour.slug} still has a card in the packages grid`);
+  const contact = await readFile(join(outputPath, 'contact.html'), 'utf8');
+  const field = /<select[^>]*id="tour-interest"[^>]*>([\s\S]*?)<\/select>/.exec(contact);
+  assert(field && !new RegExp(`value="${tour.slug}"`).test(field[1]),
+    `the withdrawn tour ${tour.slug} can still be chosen in the enquiry form`);
+  for (const other of onSaleTours) {
+    const page = await readFile(join(outputPath, other.detailUrl), 'utf8');
+    const also = /Also Check Out([\s\S]*?)<\/section>/i.exec(page);
+    assert(!also || !also[1].includes(`href="${route}"`),
+      `${other.slug} still suggests the withdrawn ${tour.slug} in its related cards`);
+  }
 }
 
 // A tour created in the CMS has no file in the repository, so nothing would

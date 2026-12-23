@@ -221,6 +221,37 @@ for (const tour of [capeBase, adaBase, accraBase]) {
 assert.equal(validLoad.tours.find(tour => tour.slug === 'just-go-ghana'), justGoGhana,
   'Just Go Ghana remains the original local object');
 
+// Withdrawing a trip is a commercial decision, and the CMS does not get a vote.
+//
+// Every Storyblok record supplies packageOrder, which is the field that puts a
+// tour in the packages grid, the enquiry dropdown, site search and the sitemap.
+// So dropping that field in the committed catalogue was not enough on its own:
+// the published record was merged over it and the withdrawn tour came back,
+// which is exactly what the production build caught on 23 December 2026. The
+// catalogue marks it detailOnly, Storyblok has no such field, and the order is
+// stripped back off after the merge.
+{
+  const withdrawnBase = standardBaseTours.map(tour => (tour.slug === 'cape-coast'
+    ? {...tour, detailOnly: true, packageOrder: undefined}
+    : tour));
+  const withdrawnLoad = await loadTourContent({
+    localTours: withdrawnBase,
+    env: storyblokEnv,
+    fetchImpl: makeResponder(validStories),
+  });
+  const capeCoast = withdrawnLoad.tours.find(tour => tour.slug === 'cape-coast');
+  assert.equal(withdrawnLoad.storyblokStandardTourSources['cape-coast'], 'applied',
+    'the withdrawn tour still takes its content from the CMS: it is unsold, not unpublished');
+  assert.equal('packageOrder' in capeCoast, false,
+    'a published Storyblok record put a withdrawn tour back on sale');
+  assert.equal(capeCoast.detailUrl, 'cape-coast-tour.html',
+    'a withdrawn tour keeps its page, because old links still point at it');
+  for (const slug of ['accra-city', 'ada-foah']) {
+    assert.notEqual(withdrawnLoad.tours.find(tour => tour.slug === slug).packageOrder, undefined,
+      `withdrawing one tour must not take ${slug} off sale`);
+  }
+}
+
 // `loadTourContent` preserves its existing local/Sanity source indicator while
 // exposing generic Storyblok diagnostics and accepted slugs to the static build.
 const integratedLoad = await loadTourContent({

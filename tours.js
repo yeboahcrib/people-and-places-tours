@@ -50,9 +50,13 @@
       description: 'Eight days across Ghana: batik and drumming in Accra, the Aburi hills and Tetteh Quarshie\'s cocoa farm, Assin Manso and Cape Coast Castle, Shai Hills and a cruise at Akosombo, and a day at Safari Valley.',
       packageDescription: 'An immersive 8-day Ghana journey with culture, nature, heritage, accommodation, meals, local guides, and airport transfers handled for you.',
       commandSummary: 'Accra, Cape Coast, Kumasi, Volta Lake, culture and nature',
-      homeFeatured: true,
-      homeOrder: 2,
-      packageOrder: 1
+      // Withdrawn from sale 23 December 2026. No packageOrder is what withdraws
+      // it: the grid, the enquiry dropdown and the related cards all read that
+      // one field, and the page is marked noindex because of it, so it leaves
+      // the sitemap too. The page itself still generates and still answers,
+      // because people hold links to it. To offer it again, give it a
+      // packageOrder and the four follow on their own.
+      detailOnly: true
     },
     {
       slug: 'accra-city',
