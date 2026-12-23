@@ -10,10 +10,10 @@ Static website for People & Places Tours in Ghana.
   the deploy; other branches produce `*.pages.dev` previews for verification.
 - **Retired host:** GitHub Pages is switched off; the old
   `yeboahcrib.github.io/people-and-places-tours/` URL returns 404.
-- **Approved CMS:** Sanity, configured but **not yet the live content source**.
-  Sanity is for public editorial content; it must not store private inquiry,
-  payment, or future reservation data.
-- **Rendering direction:** Sanity content is pulled during the site build to
+- **CMS:** Storyblok, the live content source. Sanity was taken out of the
+  build on 23 December 2026. The CMS is for public editorial content; it must
+  not store private inquiry, payment, or future reservation data.
+- **Rendering direction:** CMS content is pulled during the site build to
   produce static HTML, so visitors receive generated pages from the CDN rather
   than making a live CMS request per page view.
 
@@ -70,13 +70,12 @@ The smoke test requires the Playwright Chromium browser and a local server.
 - `src/partials/` — canonical build-time shared components. The generated
   Cloudflare output uses these instead of page-by-page copies.
 - `src/content/site.json` — validated local content fallback and the contract
-  shape consumed by shared components before Sanity is configured.
-- `scripts/tour-source.mjs` — tour content adapter. It uses local tour data
-  when Sanity is not configured and CMS facts when it is, while retaining local
-  image/detail-page mappings during the transition.
-- `scripts/homepage-source.mjs` — homepage adapter for the ten ordered Sanity
-  sections; rich structured blocks and imagery remain local during migration.
-- `studio/` — Sanity Studio and content schemas; not part of the public site.
+  shape consumed by shared components.
+- `scripts/tour-source.mjs` — tour content adapter. It starts from the
+  committed catalogue in `tours.js` and layers Storyblok records over it,
+  keeping the local image and detail-page mappings.
+- `scripts/homepage-source.mjs` — homepage adapter for the seven ordered
+  sections; rich structured blocks and imagery remain local.
 - `docs/` — internal architecture, content, policy, and product documentation;
   not part of the generated production site.
 - `tests/` — browser smoke tests; not deployed.

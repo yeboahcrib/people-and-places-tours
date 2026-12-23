@@ -74,11 +74,12 @@ proven from HTTP responses, and is still an open security sign-off blocker.
 
 ## Approved target state
 
-Cloudflare Pages hosting is now in place. Sanity remains the approved editorial
-CMS and is **not yet the live content source**.
+Cloudflare Pages hosting is now in place. **Storyblok is the editorial CMS and
+the live content source.** Sanity was taken out of the build on 23 December
+2026; the committed files are the base content layer the adapters merge over.
 
 ```text
-Sanity CMS
+Storyblok CMS
    │ published editorial content
    ▼
 Static site build
@@ -92,18 +93,19 @@ Cloudflare Pages CDN
    └── Pages Function for private inquiry processing
 ```
 
-The site remains statically delivered. Sanity changes trigger a new build;
+The site remains statically delivered. Storyblok changes trigger a new build;
 visitors receive generated HTML from Cloudflare's CDN rather than depending on
-a live Sanity request for every page view.
+a live CMS request for every page view.
 
 ## Responsibility boundaries
 
-### Sanity
+### Storyblok
 
-Sanity owns public editorial content such as tours, homepage sections, founder
-profiles, reviews, trust facts, policies, navigation, and approved media.
+Storyblok owns public editorial content such as tours, homepage sections,
+founder profiles, reviews, trust facts, policies, navigation, and approved
+media.
 
-Sanity must not hold:
+Storyblok must not hold:
 
 - Customer inquiries
 - Private contact details collected through the inquiry form
@@ -121,7 +123,7 @@ the page from an empty mount.
 
 Private inquiries pass through a narrowly scoped Cloudflare Pages Function. It
 validates input, enforces size limits, applies bot controls, sends operational
-notifications, and keeps private inquiry data out of Sanity.
+notifications, and keeps private inquiry data out of the CMS.
 
 The FormSubmit fallback remains in the committed source and stays operational
 for any build that cannot run a Function. This is not vestigial: it is what a
@@ -147,7 +149,7 @@ boundary: new internal directories are private by default.
 | Runs `npm run build` | Yes | No |
 | Applies `_headers` | Yes | No |
 | Server-side form code | Pages Functions | No |
-| Sanity build webhook | Configured | Not configured |
+| CMS build webhook | Configured | Not configured |
 | HTTPS | Enforced | Enforced |
 
 The GitHub Pages column is kept as the record of what was given up at cutover,
@@ -173,12 +175,12 @@ Steps 1–5, 7 and 8 are complete; the custom domain cutover to
 3. ~~Complete security, accessibility, responsive, rendering, and monitoring
    improvements.~~ Done, with the open items tracked in the security audit.
 4. ~~Introduce shared templates/components and generate static pages.~~ Done for
-   templates and build-time rendering; Sanity is not yet the live source.
+   templates and build-time rendering; Storyblok is the live source.
 5. ~~Configure Cloudflare Pages with `npm run build` and output directory
    `dist`.~~ Done.
-6. ~~Add a Sanity publish webhook that triggers a Cloudflare build.~~ Done on
-   21 August 2026, the same day Sanity became the live content source. See
-   "Publishing from Sanity" below.
+6. ~~Add a CMS publish webhook that triggers a Cloudflare build.~~ Done on
+   21 August 2026 for Sanity and on 9 September 2026 for Storyblok. Storyblok's
+   is the live path; see "Publishing from Storyblok" below.
 7. ~~Add and verify the Cloudflare inquiry function, notification delivery, and
    privacy disclosures.~~ Done; `/api/health` reports delivery and bot
    protection configured. **Rate limiting remains outstanding.**
@@ -213,22 +215,23 @@ JavaScript remains as a transition-time enhancement for filters and dynamic
 state, but essential tour discovery no longer depends on it. A dedicated
 JavaScript-disabled browser test protects this progressive-rendering contract.
 
-Tour catalogue facts now pass through `scripts/tour-source.mjs`. With no Sanity
-project configured it uses the validated local catalogue. With Sanity enabled,
-active tour facts and the 3–5 item featured collection come from the CMS while
-image URLs and legacy detail-page filenames remain local and are joined by
-slug. This is an intentional transition boundary until the imagery/detail-page
-work begins. A configured but unavailable or incomplete CMS fails the build so
-stale prices and operational facts cannot be published silently.
+Tour catalogue facts now pass through `scripts/tour-source.mjs`. The validated
+committed catalogue in `tours.js` is the base, and Storyblok records layer over
+it one tour at a time, joined by slug; image URLs and legacy detail-page
+filenames remain local. Fallback is per record, not per build: an invalid or
+unavailable Storyblok record leaves that one tour on its committed base instead
+of taking down the catalogue. Only authoritative delivery may drop a record
+outright, and it defaults off.
 
-Homepage primary copy now follows the same contract through
-`scripts/homepage-source.mjs`. Sanity owns each section's eyebrow, headline,
-body, order, and referenced calls to action. The richer local structures
-(founder cards, pathways, reviews, planning steps, and current media) remain as
-presentation data until their dedicated CMS models and imagery are approved.
-All ten named sections must exist exactly once and in the approved order when
-Sanity is enabled. Browser JavaScript does not overwrite the generated CMS
-markup; it renders the local fallback only when the legacy source page is empty.
+Homepage primary copy follows the same shape: `scripts/homepage-source.mjs`
+returns the committed content, and `scripts/storyblok-homepage-source.mjs`
+layers the Storyblok homepage story over it — eyebrow, headline, body, order,
+and referenced calls to action. The richer local structures (founder cards,
+pathways, reviews, planning steps, and current media) remain as presentation
+data until their dedicated CMS models and imagery are approved. Every named
+section must exist exactly once and in the approved order when Storyblok is
+enabled. Browser JavaScript does not overwrite the generated CMS markup; it
+renders the local fallback only when the legacy source page is empty.
 
 ## Inquiry transition implementation
 
@@ -291,7 +294,7 @@ failure it produces is a confusing syntax error rather than a clear message.
 | --- | --- |
 | `SITE_URL` | Canonical tags, sitemap, and the no-JS form redirect. Defaults to the live domain; **set it explicitly on preview environments** or previews will emit canonical tags pointing at production |
 | `TURNSTILE_SITE_KEY` | Public half of the spam check |
-| `SANITY_STUDIO_PROJECT_ID` | Only once the CMS goes live. Absent means the committed content is used |
+| `STORYBLOK_PREVIEW_API_TOKEN` | Storyblok Preview access token. Absent means the committed content is used. The `STORYBLOK_*_ENABLED` flags and `STORYBLOK_REGION` go with it — see `docs/storyblok-phase3b-local.md` |
 
 ### Order of operations
 
@@ -321,11 +324,13 @@ all — a submission would be rejected as unverified. FormSubmit remains their
 fallback for that reason, not through inertia. Removing it would silently drop
 those enquiries.
 
-## Publishing from Sanity
+## Publishing from Sanity (retired)
 
-Sanity is still the base content layer beneath every Storyblok merge, so this
-path remains live. For the workflow an editor uses day to day, see **Publishing
-from Storyblok** below.
+**Retired 23 December 2026**, when Sanity came out of the build. It had been
+the base content layer beneath every Storyblok merge; the committed files are
+that base now, and nothing in the build reads Sanity or its environment
+variable. This section is kept as the record of how the path worked. For the
+workflow an editor uses, see **Publishing from Storyblok** below.
 
 Set up 21 August 2026. Two pieces, both configured through dashboards; there is
 nothing in this repository that implements them.
@@ -345,12 +350,14 @@ Measured end to end, a publish reaches the live site in about **140 seconds**.
 Cloudflare's Deployments list does not refresh on its own — a build that looks
 absent is usually a stale page.
 
-What this does not change: the site is still statically built and served. The
-webhook rebuilds it; it does not make page views query Sanity.
+What this did not change: the site is still statically built and served. The
+webhook rebuilt it; it never made page views query Sanity.
 
-`SANITY_STUDIO_PROJECT_ID=30a0uykw` is set in the Cloudflare **Production**
-scope only. Previews build from the committed content unless the same variable
-is added to the Preview scope.
+`SANITY_STUDIO_PROJECT_ID=30a0uykw` was set in the Cloudflare **Production**
+scope only. Nothing reads it since 23 December 2026, and leaving it set is what
+dropped Ghana at 70 from that day's first deploy — the catalogue came from
+Sanity's list of active tours, which did not have the new trip. **Delete it from
+the Production scope**; until then it is inert but misleading.
 
 ## Publishing from Storyblok
 

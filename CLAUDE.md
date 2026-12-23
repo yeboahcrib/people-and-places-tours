@@ -14,11 +14,13 @@ from `main`**. Cloudflare is connected to the GitHub repository and runs
 `_headers`. **Merging to `main` is the deploy** — there is no separate publish
 step. Pushing any other branch produces a `*.pages.dev` preview, which is where
 a change should be checked before it is merged. GitHub Pages is switched off;
-the old `yeboahcrib.github.io` URL returns 404. **Sanity has been the live
-content source since 21 August 2026** — `SANITY_STUDIO_PROJECT_ID` is set in
-Cloudflare's Production scope, and a publish webhook rebuilds the site (~140s)
-without anyone touching the dashboard. Previews still build from the committed
-files. See
+the old `yeboahcrib.github.io` URL returns 404. **Storyblok is the live
+content source, and Sanity is gone** — it was taken out of the build on
+23 December 2026, after a stale `SANITY_STUDIO_PROJECT_ID` dropped Ghana at 70
+from the catalogue and failed a production deploy. The committed files are the
+base content layer now and the Storyblok adapters layer over them; a Storyblok
+publish webhook rebuilds the site (~45s measured) without anyone touching the
+dashboard. See
 `docs/hosting-and-delivery-architecture.md` before changing deployment, forms,
 headers, or CMS integration.
 
@@ -130,13 +132,13 @@ If a breakpoint can't be checked in your current environment, say so explicitly 
 
 ## Other repo-wide conventions worth knowing
 
-- **The homepage renders from a plan, not a fixed sequence.** `renderHomepageMarkup()` in `homepage-sections.js` walks `content.sectionOrder`, where each entry is `{key}` for one of the seven built-in sections or `{layout, ...}` for a section an editor added in Sanity. With no plan it falls back to the seven in their designed order. Four editor-facing layouts exist (`photoBeside`, `cards`, `quote`, `invitation`); adding a fifth means touching three files, and `tests/homepage-layouts.mjs` fails if they drift apart. See `docs/adding-homepage-sections.md`.
+- **The homepage renders from a plan, not a fixed sequence.** `renderHomepageMarkup()` in `homepage-sections.js` walks `content.sectionOrder`, where each entry is `{key}` for one of the seven built-in sections or `{layout, ...}` for a section an editor added. Nothing has supplied a plan since Sanity was removed, so it falls back to the seven in their designed order and the editor-added path is dormant until Storyblok carries a plan. Four editor-facing layouts exist (`photoBeside`, `cards`, `quote`, `invitation`); adding a fifth means touching three files, and `tests/homepage-layouts.mjs` fails if they drift apart. See `docs/adding-homepage-sections.md`.
 - Nav markup is duplicated across the committed HTML pages (no SSI / template engine), though the build replaces it from `src/partials/navigation.html` on every page. Style changes go in `style.css`. Markup changes need to be propagated across those files — keep them identical so a single Python pass can update them in future. Header comment in `style.css` explains this.
 - Active-page highlight on the nav is set two ways: JS (`script.js` matches `location.pathname` against link hrefs) handles top-level pages; tour-detail pages get a static `class="active"` on the Packages link in markup because their URLs don't match a nav item.
 - The booking sidebar on tour-detail pages, the day-by-day accordion itinerary, and the included/not-included checklist are **off-limits** for redesign unless explicitly requested — those work well functionally.
 - The `packages.html` card grid is the strongest layout on the site and should not be restyled without explicit ask.
 - **The contact-page booking flow is progressively enhanced and must stay that way.** `contact.html` ships both fieldsets as one continuous form that posts natively to FormSubmit. `script.js` adds `.booking-flow-ready` and drives step visibility purely through `data-booking-current` on the form — it does not move nodes. Consequences worth knowing: the step chrome (progress, Continue, Back) is CSS-hidden until JS runs; hidden steps use `display:none`, so their values still submit; and pressing Enter on step 1 advances rather than submitting. If you add a step, add its markup, its progress `<li>`, and its `[data-booking-actions]` block — nothing in JS is hard-coded to two.
-- Booking-flow copy is CMS-backed. `src/content/booking.json` is the committed source of truth, `studio/schemaTypes/documents/bookingFlow.ts` is the matching Sanity singleton, and `scripts/render-booking.mjs` injects both into `contact.html` at build time via `data-booking-copy` / `data-booking-trust` / `data-booking-next-steps` / `data-booking-faqs`. Editing copy directly in `contact.html` works but will be overwritten by the build — change the JSON instead. `tests/booking-source.mjs` fails the build if a bound key has no content.
+- Booking-flow copy is CMS-backed. `src/content/booking.json` is the committed source of truth, `scripts/storyblok-contact-source.mjs` layers the Storyblok contact story over it, and `scripts/render-booking.mjs` injects the result into `contact.html` at build time via `data-booking-copy` / `data-booking-trust` / `data-booking-next-steps` / `data-booking-faqs`. Editing copy directly in `contact.html` works but will be overwritten by the build — change the JSON instead. `tests/booking-source.mjs` fails the build if a bound key has no content.
 - **Design tokens are consolidated — use the semantic layer.** `var(--color-primary)`, not `var(--pap-yellow)`; `var(--sp-3)`, not `1.5rem`; `var(--motion-base)`, not `300ms`. The full reference is `docs/design-system.md`. Yellow as *text on a light surface* must use `--yellow-on-light`; `--color-primary` fails AA there.
 - **Verify visual changes with `npm run test:visual`.** It pixel-compares 21 pages at three widths against a stored baseline and is tight enough (0.002%) to catch a single card's border radius. Re-record intentional changes with `npm run test:visual:baseline`; baselines are gitignored and take ~49s to regenerate.
 - Brand colors live in `style.css` `:root` CSS variables: `--yellow`
