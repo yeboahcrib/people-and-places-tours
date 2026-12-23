@@ -698,6 +698,9 @@ export function mapStoryblokMultiDayTour({story, baseTour, expectedFullSlug}) {
     airportTransfer: optionalText(content, 'airport_transfer'),
     dedicatedHost: optionalText(content, 'dedicated_host'),
     depositNote: optionalText(content, 'deposit_note'),
+    // The securing payment, as a figure rather than a sentence: the policy
+    // pages state it for every multi-day trip and cannot read prose.
+    depositAmount: positiveNumber(content.deposit_amount),
     highlights,
     included,
     excluded,
