@@ -559,25 +559,20 @@ for (const location of locations) {
 // the catalogue now, which should make that impossible — the check stays
 // because it is cheap and it is the one that caught it.
 {
-  const catalogue = await readFile(new URL('../tours.js', import.meta.url), 'utf8');
-  const priceOf = slug => {
-    const block = catalogue.split(`slug: '${slug}'`)[1] || '';
-    return (block.match(/price: '(\$[\d,]+)'/) || [])[1];
-  };
   const page = await readFile(join(outputPath, 'just-go-ghana.html'), 'utf8');
-  const named = [
-    ['Cape Coast Ancestral Tour', 'cape-coast'],
-    ['Shai Hills & Boat Cruise', 'shai-hills'],
-    ['Accra City Tour', 'accra-city'],
-  ];
-  for (const [title, slug] of named) {
-    const shown = (page.match(new RegExp(`${title.replace(/&/g, '&(?:amp;)?')}</h3>\\s*<div class="price">From (\\$[\\d,]+)`)) || [])[1];
-    // Not `continue`: a card that cannot be found means this check stopped
-    // looking at anything, which is how the first version of it passed while a
-    // stale price sat on the page. If the markup changes, fail and be fixed.
-    assert.ok(shown, `just-go-ghana.html has no related card priced for "${title}" — this check needs updating`);
-    assert.equal(shown, priceOf(slug),
-      `just-go-ghana.html shows ${title} at ${shown}, but the catalogue says ${priceOf(slug)}`);
+  const cards = [...page.matchAll(/<a[^>]*class="also-card"[\s\S]{0,900}?<\/a>/g)].map(match => match[0]);
+  assert(cards.length >= 2, 'the package page stopped suggesting other tours');
+  for (const card of cards) {
+    const title = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(card)?.[1].replace(/<[^>]*>/g, '').trim();
+    const shown = /class="also-price"[^>]*>\s*From (\$[\d,]+)/.exec(card)?.[1];
+    // Not a skip: a card this cannot read means the check stopped looking,
+    // which is how its first version passed while a stale price sat on the
+    // page. If the markup changes, fail and be fixed.
+    assert.ok(title && shown, `a related card on just-go-ghana.html could not be read — this check needs updating`);
+    const tour = localTourRegistry.find(entry => entry.title === title.replace(/&amp;/g, '&'));
+    assert.ok(tour, `just-go-ghana.html suggests "${title}", which is not in the catalogue`);
+    assert.equal(shown, tour.price,
+      `just-go-ghana.html shows ${title} at ${shown}, but the catalogue says ${tour.price}`);
   }
 }
 
