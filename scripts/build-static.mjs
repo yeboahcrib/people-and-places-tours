@@ -318,11 +318,17 @@ if (generateTourPages) {
  * Built from the values injectPageMeta has already derived for the page's own
  * tags plus its finished markup, so a record can only ever describe the page
  * it sits on. Three things can appear: the business, on the homepage alone; a
- * tour, on the thirteen pages that sell one; and the questions a page visibly
- * answers, wherever it answers any.
+ * tour, on the pages that sell one; and the questions a page visibly answers,
+ * wherever it answers any.
+ *
+ * A withdrawn tour's page sells nothing, so it carries no Product. Offering a
+ * price in a rich result for a trip that cannot be booked is worse than
+ * appearing without one, and the page is noindex anyway, which means it has no
+ * canonical for a record to be anchored to.
  */
 const pageStructuredData = file => facts => {
-  const tour = tourByPage.get(file);
+  const listed = tourByPage.get(file);
+  const tour = listed?.packageOrder === undefined ? undefined : listed;
   const items = countFaqItems(facts.html);
   const faqs = extractFaqs(facts.html);
   // A page showing FAQ items the extractor cannot read has changed shape.

@@ -418,7 +418,9 @@ const locations = [...sitemap.matchAll(/<loc>https?:\/\/[^/]+\/people-and-places
 // become a public route, and no single missing story can remove another tour's
 // card, detail page, or sitemap entry.
 const siteUrl = String(health.siteUrl).replace(/\/$/, '');
-for (const tour of standardTours) {
+// On sale only: a withdrawn tour has no card, no sitemap entry and no
+// canonical by design, and the block below asserts that instead.
+for (const tour of standardTours.filter(tour => tour.packageOrder !== undefined)) {
   const route = cleanRoute(tour.detailUrl);
   assert(await exists(tour.detailUrl),
     `the standard tour ${tour.slug} lost its existing detail output file ${tour.detailUrl}`);
@@ -449,6 +451,11 @@ for (const tour of localTourRegistry.filter(tour => tour.packageOrder === undefi
   const detail = await readFile(join(outputPath, tour.detailUrl), 'utf8');
   assert.match(detail, /name="robots"[^>]*noindex/i,
     `the withdrawn tour ${tour.slug} is still inviting search engines to its page`);
+  // No Product record either: a price in a rich result for a trip nobody can
+  // book is worse than no rich result, and a noindex page has no canonical for
+  // one to be anchored to — which is what the structured-data suite checks.
+  assert(!/"@type":\s*"Product"/.test(detail),
+    `the withdrawn tour ${tour.slug} still offers a Product record to search engines`);
   assert(!sitemap.includes(`<loc>${siteUrl}/${route}</loc>`),
     `the withdrawn tour ${tour.slug} is still advertised in the sitemap`);
   assert(!new RegExp(`data-tour-slug="${tour.slug}"`).test(generatedPackages),
