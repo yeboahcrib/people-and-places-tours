@@ -25,6 +25,8 @@
 
 export const STORYBLOK_TOUR_AUTHORITY = Object.freeze({
   // Migrated, asset-ready, and passing the content gate.
+  // Added December 2026; story published and photographed 23 December.
+  'ghana-at-70': 'authoritative',
   'accra-city': 'authoritative',
   'cape-coast': 'authoritative',
   'kumasi': 'authoritative',

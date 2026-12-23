@@ -588,6 +588,7 @@ const MULTI_DAY_DIRECTORY = 'tours/multi-day-experiences';
 
 export const STORYBLOK_MULTI_DAY_REGISTRY = Object.freeze([
   Object.freeze({slug: 'just-go-ghana', fullSlug: MULTI_DAY_DIRECTORY + '/just-go-ghana'}),
+  Object.freeze({slug: 'ghana-at-70', fullSlug: MULTI_DAY_DIRECTORY + '/ghana-at-70'}),
 ]);
 
 function itineraryDays(value) {
@@ -602,7 +603,16 @@ function itineraryDays(value) {
     const meals = Array.isArray(block.meals)
       ? block.meals.map(meal => text(meal)).filter(Boolean)
       : [];
-    days.push({day, title, description, meals: meals.map(meal => meal.charAt(0).toUpperCase() + meal.slice(1))});
+    days.push({
+      day,
+      title,
+      // What kind of day it is and where, as the itinerary states it. Optional:
+      // a day that carries neither simply renders its title alone.
+      theme: text(block.theme) || undefined,
+      location: text(block.location) || undefined,
+      description,
+      meals: meals.map(meal => meal.charAt(0).toUpperCase() + meal.slice(1)),
+    });
   }
   // The page numbers the days, so an out-of-order or gapped list would render a
   // trip that reads as though a day were missing.
@@ -693,6 +703,11 @@ export function mapStoryblokMultiDayTour({story, baseTour, expectedFullSlug}) {
     excluded,
     faqs,
     itinerary,
+    // The two fields a generated multi-day page reads that the hand-written
+    // one never needed. Optional on purpose: the component does not carry
+    // them yet, and until it does the committed copy stands.
+    pageIntro: optionalText(content, 'page_intro'),
+    funFacts: listItems(content.good_to_know, {minimum: 1, maximum: 6}),
     socialImage: storyblokImageUrl(cardImage, SOCIAL_IMAGE.width, SOCIAL_IMAGE.height),
   });
 }

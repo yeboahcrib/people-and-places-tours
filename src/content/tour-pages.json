@@ -367,6 +367,148 @@
       "pageIntro": "A day that holds two very different things. In the morning you walk the Kakum canopy walkway, suspended above the rainforest floor with the canopy stretching out around you. In the afternoon you stand inside Cape Coast Castle, a former slave fort, and hear what happened there.\n\nAfterwards a speed boat takes you across to Elmina, where the fishing fleet works as it has for generations, and the day ends with lunch at a beach resort.",
       "title": "Cape Coast Day Tour"
     },
+    "ghana-at-70": {
+      "excluded": [
+        "International flights, passport and visa fees",
+        "Travel and medical insurance",
+        "Vaccinations and other health requirements",
+        "Lunches on tour days, additional dinners and alcoholic drinks",
+        "Optional free-day experiences: chocolate making, Aburi Botanical Gardens, nightlife, kayaking and jet skiing",
+        "Tickets to special events not listed as included",
+        "Personal shopping, souvenirs, laundry, room service and minibar",
+        "Early check-in and late checkout charges",
+        "Tips and gratuities for guides, drivers and hotel staff"
+      ],
+      "faqs": [
+        {
+          "question": "When can I travel?",
+          "answer": "Departures run through March 2027 and you pick your dates within the month. Travelling around 6 March may mean joining official Independence Day activities, which depends on the programme confirmed closer to the time. If you want these eight days at another time of year, ask us and we will tell you what is possible."
+        },
+        {
+          "question": "What confirms my dates?",
+          "answer": "A payment of $300 per person. It comes off your total, and the balance is due 30 days before you arrive. You can split that balance across instalments in the meantime or settle it in full whenever you like."
+        },
+        {
+          "question": "Is this suitable for a solo traveller?",
+          "answer": "Yes. The price is based on two people sharing a room, so a solo traveller either pays a single-room supplement or we quote a three-star alternative. Tell us when you enquire and we will price both."
+        },
+        {
+          "question": "How heavy are the heritage days?",
+          "answer": "Assin Manso and Cape Coast Castle are solemn places, and for some guests they are family history rather than national history. Your host gives you the context before you go in and leaves you room afterwards, for as long as you need. Day four also offers Kakum instead, if the forest is where you would rather be."
+        },
+        {
+          "question": "Where do we stay?",
+          "answer": "Seven nights in four-star hotels: six in Accra and one at a resort in Elmina. We confirm the specific hotels during booking, and we can quote a different category if you would rather trade comfort for cost, or the other way round."
+        },
+        {
+          "question": "What is the outfit and portrait session?",
+          "answer": "On day three you receive a locally designed Ghanaian outfit, chosen in advance to suit your size, and sit for a professional portrait session in it. The photographs and the outfit are yours to keep, as is the batik fabric you dye yourself in Elmina."
+        }
+      ],
+      "funFacts": [
+        "Ghana became independent on 6 March 1957, which makes 2027 the seventieth year.",
+        "Cape Coast Castle was built in 1653 and is a UNESCO World Heritage Site.",
+        "Elmina is one of the oldest European settlements in sub-Saharan Africa, founded in 1482."
+      ],
+      "heroWatermark": "GHANA 70",
+      "included": [
+        "Seven nights in four-star hotels: six in Accra, one in Elmina",
+        "Private airport transfers on arrival and departure",
+        "Private air-conditioned transport for every scheduled tour",
+        "Seven breakfasts and one Ghanaian welcome dinner",
+        "Bottled water on scheduled excursions",
+        "A dedicated tour host, a professional English-speaking guide and local specialist guides",
+        "All scheduled tours, workshops and entry fees in this itinerary, including one of the two day-four options",
+        "A locally designed Ghanaian outfit and a professional portrait session",
+        "Handmade batik fabric you dye yourself in Elmina",
+        "The Elmina lagoon boat tour, Shai Hills and the Volta boat cruise",
+        "Applicable taxes on included services and on-ground support throughout"
+      ],
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Akwaaba to Ghana!",
+          "theme": "Arrival",
+          "location": "Accra",
+          "description": "Someone from People & Places meets you at Kotoka International Airport, helps with your luggage and takes you to your hotel in a private transfer. Check in, rest, and take the evening at your own pace. Nothing is scheduled; the days ahead are full.",
+          "meals": []
+        },
+        {
+          "day": 2,
+          "title": "Ghana's Independence Story",
+          "theme": "History, Heritage & Culture",
+          "location": "Accra",
+          "description": "After breakfast, the Kwame Nkrumah Memorial Park and Museum, where Ghana's first president is buried and where his part in independence is told. A drumming session follows, and you play rather than watch. Then Black Star Square, built for independence and still where the country marks it, and the National Museum. The day ends with a welcome dinner: jollof, waakye, red red, fufu or angwa mo, as you prefer.",
+          "meals": [
+            "Breakfast",
+            "Dinner"
+          ]
+        },
+        {
+          "day": 3,
+          "title": "Ghanaian Culture, Arts & Creativity",
+          "theme": "Culture, Arts & Creativity",
+          "location": "Accra",
+          "description": "A kente weaving studio first, where the cloth's patterns and meanings are explained by the people who weave them, and where you sit at the loom yourself. Then Ghanaian fashion as it is worn now: designer boutiques, locally made pieces, and the noise and colour of Makola Market. In the afternoon you change into the outfit chosen for you and sit for a professional portrait session. Dinner is on the beachfront or at a local restaurant.",
+          "meals": [
+            "Breakfast"
+          ]
+        },
+        {
+          "day": 4,
+          "title": "Beyond Accra",
+          "theme": "History, Heritage & Discovery",
+          "location": "Cape Coast & Elmina",
+          "description": "An early start for the coast, and a choice before it. At Assin Manso, the Ancestral Slave River is where captured Africans were bathed before the final march to the sea; you can walk the path and take the time you need. Or Kakum National Park, where the canopy walkway crosses the rainforest. The afternoon is Cape Coast Castle, its dungeons and the Door of No Return. Your host gives you context before you go in and room afterwards. Overnight at a resort in Elmina.",
+          "meals": [
+            "Breakfast"
+          ]
+        },
+        {
+          "day": 5,
+          "title": "The Living Heritage of Elmina",
+          "theme": "Culture, Craftsmanship & Heritage",
+          "location": "Elmina & Accra",
+          "description": "A family-run batik studio, where you learn the wax-resist method, stamp your own pattern and dye fabric to take home. Then a boat on the Benya Lagoon with Elmina's fishing community, and an optional walk through the old town past Chapel Square and the Dutch cemetery. After lunch you collect your fabric and return to Accra.",
+          "meals": [
+            "Breakfast"
+          ]
+        },
+        {
+          "day": 6,
+          "title": "Ghana at Your Own Pace",
+          "theme": "Relaxation & Personal Discovery",
+          "location": "Accra",
+          "description": "Nothing is scheduled. Rest at the hotel, explore on your own, or ask us: chocolate making, the botanical gardens at Aburi, shopping and the city's creative spaces are all within reach, and we will arrange any of them. If you are here during Ghana Month we will tell you what is happening and get you to it. In the evening, if you want it, Accra's nightlife.",
+          "meals": [
+            "Breakfast"
+          ]
+        },
+        {
+          "day": 7,
+          "title": "Ghana Beyond the City",
+          "theme": "Nature, Wildlife & Adventure",
+          "location": "Greater Accra & Eastern Region",
+          "description": "Out to the Shai Hills Resource Reserve in Shai-Osudoku, savannah country where zebras, ostriches, baboons, green monkeys and antelope live. Sightings are never guaranteed. There is light rock climbing and a cave to explore, pitched to what you are comfortable with. Then on towards Akosombo for the boat on the Volta, with the Adomi Bridge in view, and lunch at a waterfront resort before the drive back to Accra.",
+          "meals": [
+            "Breakfast"
+          ]
+        },
+        {
+          "day": 8,
+          "title": "Until We Meet Again",
+          "theme": "Farewell & Departure",
+          "location": "Accra",
+          "description": "Breakfast, then the morning is yours, depending on your flight and checkout time: last souvenirs, one more Ghanaian meal, or nothing at all. We arrange your private transfer to the airport when it is time. This is not goodbye.",
+          "meals": [
+            "Breakfast"
+          ]
+        }
+      ],
+      "pageHeadline": "Come Home for Ghana at 70.",
+      "pageIntro": "Celebrate 70 years of Ghana's independence through a private journey connecting history, African diaspora heritage, living traditions, contemporary fashion, local cuisine and the natural beauty of Ghana. From Accra's independence landmarks to the historic coast of Elmina and the landscapes of Shai Hills and the Volta, discover Ghana through its people, stories and experiences.\n\nDesigned for solo travellers, couples, families and private groups, this experience offers flexible departure dates throughout March 2027. Guests travelling around March 6 may have opportunities to participate in official Independence Day activities, subject to the confirmed programme.",
+      "title": "Ghana at 70"
+    },
     "just-go-ghana": {
       "excluded": [
         "Round-trip airfare",

@@ -111,6 +111,7 @@
       jumpLinks: {
         label: 'Straight to a tour',
         items: [
+          { label: 'Ghana at 70', href: 'ghana-at-70.html' },
           { label: 'Cape Coast Ancestral Tour', href: 'cape-coast-tour.html' },
           { label: 'Accra After Dark Food Tour', href: 'accra-food-tour.html' },
           { label: 'Volta Day Tour', href: 'volta-tour.html' },

@@ -59,6 +59,7 @@ const TOUR_NAMES = new Map([
   ['', 'Not selected'],
   ['open-to-ideas', 'Open to ideas'],
   ['custom', 'Custom tour request'],
+  ['ghana-at-70', 'Ghana at 70'],
   ['just-go-ghana', 'Just Go Ghana'],
   ['accra-city', 'Accra City Tour'],
   ['accra-food', 'Accra After Dark Food Tour'],
