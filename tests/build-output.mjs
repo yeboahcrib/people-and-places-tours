@@ -443,18 +443,15 @@ for (const tour of standardTours) {
   const detail = await readFile(join(outputPath, justGoGhana.detailUrl), 'utf8');
   assert(detail.includes('<h1>Just Go Ghana</h1>'),
     'Just Go Ghana page content was unexpectedly replaced during the standard-tour migration');
-  // Written in Phase 3C, when Just Go Ghana was deliberately outside the
-  // standard-tour migration and no Storyblok asset had any business reaching it.
-  // It is migrated now — its own multi-day record, its own published photograph
-  // — so the page legitimately names that photograph as its social image.
-  //
-  // What the guard was actually protecting is the page itself: its content is
-  // committed, not generated, and the migration must not rewrite it. So the
-  // check now covers the body, where a replaced hero or card would show, and
-  // leaves <head> to carry the tour's own image.
+  // Written in Phase 3C, when the page was hand-written and no Storyblok asset
+  // had any business reaching it. The trip was promoted on 23 December 2026 and
+  // the page is generated now, so the opposite is what has to hold: the
+  // photograph an editor publishes is the photograph the page shows. What the
+  // guard was always protecting — the route, the card, the sitemap entry and
+  // the heading above — is asserted before this.
   const detailBody = /<body[\s\S]*<\/body>/i.exec(detail)?.[0] ?? detail;
-  assert(!detailBody.includes('a.storyblok.com'),
-    'Just Go Ghana page content was replaced by a Storyblok asset; its page is committed, not generated');
+  assert(detailBody.includes('a.storyblok.com'),
+    'Just Go Ghana is CMS-owned and its page shows no Storyblok photograph');
 }
 
 // A tour created in the CMS has no file in the repository, so nothing would
@@ -555,32 +552,27 @@ for (const location of locations) {
   }
 }
 
-// just-go-ghana.html is hand-authored rather than generated, so its related
-// cards carry prices typed in by hand. They drifted: the page offered Shai
-// Hills at $130 and Accra City at $100 while the catalogue had moved to $140
-// and $110, so a visitor clicking through met a different price than the one
-// that brought them. Every price a committed page states about another tour
-// must match what that tour actually costs.
+// Just Go Ghana's related cards once carried prices typed in by hand, and they
+// drifted: the page offered Shai Hills at $130 and Accra City at $100 while
+// the catalogue had moved to $140 and $110, so a visitor clicking through met
+// a different price than the one that brought them. The page is generated from
+// the catalogue now, which should make that impossible — the check stays
+// because it is cheap and it is the one that caught it.
 {
-  const catalogue = await readFile(new URL('../tours.js', import.meta.url), 'utf8');
-  const priceOf = slug => {
-    const block = catalogue.split(`slug: '${slug}'`)[1] || '';
-    return (block.match(/price: '(\$[\d,]+)'/) || [])[1];
-  };
   const page = await readFile(join(outputPath, 'just-go-ghana.html'), 'utf8');
-  const named = [
-    ['Cape Coast Ancestral Tour', 'cape-coast'],
-    ['Shai Hills & Boat Cruise', 'shai-hills'],
-    ['Accra City Tour', 'accra-city'],
-  ];
-  for (const [title, slug] of named) {
-    const shown = (page.match(new RegExp(`${title.replace(/&/g, '&(?:amp;)?')}</h3>\\s*<div class="price">From (\\$[\\d,]+)`)) || [])[1];
-    // Not `continue`: a card that cannot be found means this check stopped
-    // looking at anything, which is how the first version of it passed while a
-    // stale price sat on the page. If the markup changes, fail and be fixed.
-    assert.ok(shown, `just-go-ghana.html has no related card priced for "${title}" — this check needs updating`);
-    assert.equal(shown, priceOf(slug),
-      `just-go-ghana.html shows ${title} at ${shown}, but the catalogue says ${priceOf(slug)}`);
+  const cards = [...page.matchAll(/<a[^>]*class="also-card"[\s\S]{0,900}?<\/a>/g)].map(match => match[0]);
+  assert(cards.length >= 2, 'the package page stopped suggesting other tours');
+  for (const card of cards) {
+    const title = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(card)?.[1].replace(/<[^>]*>/g, '').trim();
+    const shown = /class="also-price"[^>]*>\s*From (\$[\d,]+)/.exec(card)?.[1];
+    // Not a skip: a card this cannot read means the check stopped looking,
+    // which is how its first version passed while a stale price sat on the
+    // page. If the markup changes, fail and be fixed.
+    assert.ok(title && shown, `a related card on just-go-ghana.html could not be read — this check needs updating`);
+    const tour = localTourRegistry.find(entry => entry.title === title.replace(/&amp;/g, '&'));
+    assert.ok(tour, `just-go-ghana.html suggests "${title}", which is not in the catalogue`);
+    assert.equal(shown, tour.price,
+      `just-go-ghana.html shows ${title} at ${shown}, but the catalogue says ${tour.price}`);
   }
 }
 
@@ -713,5 +705,24 @@ for (const location of locations) {
       `${tour.detailUrl} is a day tour and must not promise a deposit`);
   }
 }
+
+// Two guest reviews lived only in the hand-written page and nowhere else on
+// the site, so generating it could have deleted them quietly. They are content
+// now, and the page has to show them with the names behind them.
+{
+  const page = await readFile(join(outputPath, 'just-go-ghana.html'), 'utf8');
+  const quotes = [...page.matchAll(/<div class="testimonial">([\s\S]*?)<\/div>/g)].map(match => match[1]);
+  assert(quotes.length >= 2, 'Just Go Ghana lost the guest quotes its page carried');
+  for (const quote of quotes) {
+    assert(/<strong>&mdash; \S/.test(quote), 'a guest quote is unattributed');
+    assert(/aria-label="Rated [1-5] out of 5"/.test(quote), 'a guest quote states no rating a screen reader can read');
+  }
+}
+
+// The hand-written page linked its free day straight to the add-ons section.
+// The generated page cannot: itinerary text comes from the CMS and is escaped,
+// so an editor cannot put a link inside a day. The link is gone rather than
+// broken, and getting it back means a field or a template line, not a check —
+// so there is nothing to assert here yet, and this note is the record of it.
 
 console.log('Build output and availability checks passed.');

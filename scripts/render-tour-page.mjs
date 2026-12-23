@@ -181,6 +181,30 @@ function renderAlsoCards(tour, catalogue) {
   }).join('') + '\n  ';
 }
 
+const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'
+  + '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+
+/* What guests said, with their names. Renders nothing when a trip has no
+ * quotes: an empty panel headed "What guests say" reads worse than no panel.
+ * The stars carry one label for the row rather than five images a screen
+ * reader would announce one at a time. */
+function renderTestimonials(tour) {
+  const quotes = (tour.testimonials || []).filter(entry => entry?.quote && entry?.name);
+  if (!quotes.length) return '';
+  const blocks = quotes.map(entry => {
+    const rating = Number.isFinite(Number(entry.rating)) ? Math.min(5, Math.max(1, Math.round(Number(entry.rating)))) : 5;
+    const stars = `<span class="testimonial-stars" role="img" aria-label="Rated ${rating} out of 5">`
+      + STAR.repeat(rating) + '</span>';
+    return `      <div class="testimonial">
+        <p>&ldquo;${escapeHtml(entry.quote)}&rdquo;</p>
+        <strong>&mdash; ${escapeHtml(entry.name)}</strong> ${stars}
+      </div>`;
+  }).join('\n');
+  return `<div class="testimonials">
+${blocks}
+    </div>`;
+}
+
 export function renderTourPage({template, tour, catalogue}) {
   // A generated page with an empty "What's Covered" is worse than the
   // hand-written one it replaces, so it stops the build instead of shipping.
@@ -261,6 +285,7 @@ export function renderTourPage({template, tour, catalogue}) {
     TRIP_DETAILS: renderTripDetails(tour),
     FAQS: renderFaqs(tour.faqs),
     ITINERARY: renderItinerary(tour),
+    TESTIMONIALS: renderTestimonials(tour),
     GALLERY: renderGallery(tour),
     ALSO_CARDS: renderAlsoCards(tour, catalogue),
   };

@@ -127,6 +127,22 @@ function validAsset(value) {
   };
 }
 
+/* Guest quotes, each with the name behind it. A quote with no name is not
+ * published — an unattributed review is the kind a visitor discounts, and the
+ * old hand-written page named both of its guests. */
+function testimonials(value, {maximum = 6} = {}) {
+  if (!Array.isArray(value) || !value.length || value.length > maximum) return undefined;
+  const quotes = value.map(item => {
+    if (item?.component !== 'tour_testimonial') return undefined;
+    const quote = text(item.quote);
+    const name = text(item.name);
+    if (!quote || !name) return undefined;
+    const rating = Number(item.rating);
+    return {quote, name, rating: Number.isFinite(rating) && rating >= 1 && rating <= 5 ? Math.round(rating) : 5};
+  });
+  return quotes.every(Boolean) ? quotes : undefined;
+}
+
 function listItems(value, {minimum = 0, maximum = 6} = {}) {
   if (!Array.isArray(value) || value.length < minimum || value.length > maximum) return undefined;
   const items = value.map(item => {
@@ -711,6 +727,7 @@ export function mapStoryblokMultiDayTour({story, baseTour, expectedFullSlug}) {
     // them yet, and until it does the committed copy stands.
     pageIntro: optionalText(content, 'page_intro'),
     funFacts: listItems(content.good_to_know, {minimum: 1, maximum: 6}),
+    testimonials: testimonials(content.testimonials),
     socialImage: storyblokImageUrl(cardImage, SOCIAL_IMAGE.width, SOCIAL_IMAGE.height),
   });
 }

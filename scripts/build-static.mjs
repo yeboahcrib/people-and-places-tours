@@ -284,19 +284,15 @@ const tourPageContent = generateTourPages
   ? JSON.parse(await readFile(join(projectRoot, 'src/content/tour-pages.json'), 'utf8')).tours
   : {};
 // The catalogue keyed by the page each tour lives on, which is how both the
-// social image and the tour's structured-data record find their tour. It
-// reaches Just Go Ghana too: its page is committed rather than generated, so
-// it never appears in generatedTourPages and had been falling back to the
-// site banner. Nothing is filtered out here — a tour missing a photograph
-// still describes itself to a crawler, and falls back to the banner as before.
+// social image and the tour's structured-data record find their tour.
+// Nothing is filtered out here — a tour missing a photograph still describes
+// itself to a crawler, and falls back to the banner as before.
 const tourByPage = new Map(
   tours.filter(tour => tour?.detailUrl).map(tour => [tour.detailUrl, tour]),
 );
 const generatedTourPages = new Map();
 if (generateTourPages) {
   for (const tour of tours) {
-    // The package page has an itinerary and its own template; not yet generated.
-    if (tour.slug === 'just-go-ghana') continue;
     // Sanity wins; the committed snapshot fills anything it does not hold and
     // carries the whole page when Sanity is switched off entirely.
     const extra = tourPageContent[tour.slug];

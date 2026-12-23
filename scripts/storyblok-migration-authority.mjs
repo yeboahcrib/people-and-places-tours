@@ -37,12 +37,15 @@ export const STORYBLOK_TOUR_AUTHORITY = Object.freeze({
   'aburi': 'authoritative',
   'cape-coast-day': 'authoritative',
   'batik-workshop': 'authoritative',
+  // Photographed and published 23 December 2026. Its page was the last
+  // hand-written tour page on the site; the overview that lived only in that
+  // file is in the CMS now, so nothing is lost by generating it.
+  'just-go-ghana': 'authoritative',
 
   // Approved photography still missing. Each has a Storyblok draft; none of
   // them may be promoted on that basis alone.
   'accra-food': 'pending',
   'volta-community': 'pending',
-  'just-go-ghana': 'pending',
 });
 
 export const STORYBLOK_AUTHORITY_STATES = Object.freeze(['authoritative', 'pending']);
