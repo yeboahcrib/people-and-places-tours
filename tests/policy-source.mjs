@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {DEPOSIT_TOKEN, fillDepositFigures} from '../scripts/multi-day-deposits.mjs';
 import {mkdtemp, mkdir, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -30,9 +31,16 @@ const terms = cancelSection.items.map(item => item.term.toLowerCase());
 for (const expected of ['60 or more days', '31 to 59 days', '30 days or less', 'no-shows']) {
   assert(terms.some(term => term.includes(expected)), `the cancellation ladder is missing "${expected}"`);
 }
+// The deposit amount is the term travellers ask about most, so the page must
+// state it — but each trip now owns its own figure, so the copy asks for them
+// by token and the build fills it from the catalogue.
 assert(
-  cancelSection.intro.includes('$400'),
-  'the policy no longer states the deposit amount, which is the term travellers ask about most',
+  cancelSection.intro.includes(DEPOSIT_TOKEN),
+  'the policy no longer asks for the deposit amount, which is the term travellers ask about most',
+);
+assert(
+  fillDepositFigures(cancelSection, [{title: 'A Trip', amount: 400}]).intro.includes('$400 per person'),
+  'the filled policy must state a figure, whatever the catalogue holds',
 );
 
 // A policy that renders without its own rules is worse than no page at all,

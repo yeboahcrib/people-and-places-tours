@@ -32,6 +32,7 @@ import {loadLocalPolicies, loadPolicyContent, POLICY_PAGES} from './policy-sourc
 import {loadTourPageTemplate, renderTourPage} from './render-tour-page.mjs';
 import {injectBookingContent, injectCountryOptions, injectInquiryMode, injectSiteContact, injectTurnstileSiteKey} from './render-booking.mjs';
 import {injectPolicyContent} from './render-policy.mjs';
+import {assertNoDepositToken, fillDepositFigures, multiDayDeposits} from './multi-day-deposits.mjs';
 import {injectPagePhotos} from './render-page-photos.mjs';
 import {loadExperiencesPagePhotos} from './experiences-page-source.mjs';
 import {loadExperienceContent, loadLocalExperienceContent} from './local-experience-source.mjs';
@@ -230,6 +231,9 @@ const storyblokExperiences = await loadStoryblokExperiences({
   ...storyblokDelivery,
 });
 
+const deposits = multiDayDeposits(tours);
+console.log(`Securing payments: ${deposits.map(d => `${d.slug} $${d.amount}`).join(', ')}.`);
+
 const policies = Object.fromEntries(await Promise.all(POLICY_PAGES.map(async page => {
   const {content, source} = await loadPolicyContent({
     localContent: localPolicyContent[page.key],
@@ -247,7 +251,10 @@ const policies = Object.fromEntries(await Promise.all(POLICY_PAGES.map(async pag
     && !['disabled', 'missing-configuration'].includes(storyblok.source)) {
     console.warn(`Storyblok: policy "${page.policyType}" kept its current wording (${storyblok.source}).`);
   }
-  return [page.file, {content: storyblok.content, source, storyblokSource: storyblok.source}];
+  // The securing payment is the trip's, not the policy's: whatever the copy
+  // came from, its token is filled from the catalogue that ships with it.
+  const filled = fillDepositFigures(storyblok.content, deposits);
+  return [page.file, {content: filled, source, storyblokSource: storyblok.source}];
 })));
 const storyblokPolicySources = Object.fromEntries(
   POLICY_PAGES.map(page => [page.policyType, policies[page.file].storyblokSource]));
@@ -468,9 +475,9 @@ for (const entry of rootEntries) {
     const withBooking = injectBookingContent(withAbout, storyblokContact.content);
     // Guarded by filename: the renderer throws when a binding is missing, which
     // is what we want on a policy page and wrong everywhere else.
-    const withPolicy = policies[entry.name]
+    const withPolicy = assertNoDepositToken(policies[entry.name]
       ? injectPolicyContent(withBooking, policies[entry.name].content, siteContent.siteSettings, entry.name)
-      : withBooking;
+      : withBooking, entry.name);
     // Page photographs an editor can choose. Keyed by data-cms-photo, so a page
     // that carries none is untouched and a photo that is not approved yet
     // leaves the committed image in place.

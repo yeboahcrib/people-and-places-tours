@@ -6,7 +6,7 @@
     "sections": [
       {
         "heading": "If you cancel a package trip",
-        "intro": "All bookings for our multi-day trips are subject to the following cancellation timeline. The securing payment — $400 per person on most multi-day trips, $300 on Ghana at 70 — is non-refundable and non-transferable in all cases.",
+        "intro": "All bookings for our multi-day trips are subject to the following cancellation timeline. The securing payment — {{multi-day-deposits}} — is non-refundable and non-transferable in all cases.",
         "items": [
           {
             "term": "60 or more days before the trip",
@@ -316,11 +316,11 @@
       },
       {
         "heading": "Paying for your trip",
-        "intro": "You pay a securing payment per person to secure your trip, and the balance before you travel. It is $400 on most multi-day trips and $300 on Ghana at 70; each trip's page states its own. The rest of this section is the detail for each kind of trip.",
+        "intro": "You pay a securing payment to secure your trip, and the balance before you travel. It is {{multi-day-deposits}}; each trip's page states its own. The rest of this section is the detail for each kind of trip.",
         "items": [
           {
-            "term": "The Just Go Ghana package",
-            "text": "A non-refundable payment of $400 per person — $300 on Ghana at 70 — confirms your dates and comes off your total. The balance is due 30 days before you arrive, and you can spread it across instalments in that time or settle it in full whenever you like."
+            "term": "Multi-day trips",
+            "text": "A non-refundable payment of {{multi-day-deposits}} confirms your dates and comes off your total. The balance is due 30 days before you arrive, and you can spread it across instalments in that time or settle it in full whenever you like."
           },
           {
             "term": "Custom and tailored trips — planning is free",

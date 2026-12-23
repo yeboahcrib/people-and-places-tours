@@ -2,6 +2,7 @@
   window.PEOPLE_PLACES_TOURS = [
     {
       slug: 'ghana-at-70',
+      depositAmount: 300,
       title: 'Ghana at 70',
       homeTitle: 'Ghana at 70 - 8 Days',
       detailUrl: 'ghana-at-70.html',
@@ -30,6 +31,7 @@
     },
     {
       slug: 'just-go-ghana',
+      depositAmount: 400,
       title: 'Just Go Ghana',
       homeTitle: 'Just Go Ghana - 8 Days',
       detailUrl: 'just-go-ghana.html',
