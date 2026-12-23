@@ -12,157 +12,30 @@ import {renderStoryblokStandardToursBrowserOverlay} from '../scripts/storyblok-t
 import {renderPackageTourCards} from '../scripts/render-tour-cards.mjs';
 import {renderTourPage} from '../scripts/render-tour-page.mjs';
 
-// Keep the established local/Sanity contract covered independently of the
-// Storyblok migration. These fixtures deliberately do not overlap the
-// Storyblok registry, so they also prove that unrelated sources stay local.
+// These fixtures deliberately do not overlap the Storyblok registry, so they
+// also prove that a tour no CMS knows about stays exactly as committed.
 const localTours = [
   {slug: 'alpha', title: 'Old Alpha', detailUrl: 'alpha.html', image: 'assets/alpha.jpg', packageOrder: 0},
   {slug: 'beta', title: 'Beta', detailUrl: 'beta.html', image: 'assets/beta.jpg', packageOrder: 1},
   {slug: 'gamma', title: 'Gamma', detailUrl: 'gamma.html', image: 'assets/gamma.jpg', packageOrder: 2},
 ];
 
-let loaded = await loadTourContent({localTours, env: {}});
+const loaded = await loadTourContent({localTours, env: {}});
 assert.equal(loaded.source, 'local');
 assert.equal(loaded.tours, localTours);
 
-loaded = await loadTourContent({
-  localTours,
-  env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-  fetchImpl: async () => new Response(JSON.stringify({result: {
-    tours: [
-      {slug: {current: 'alpha'}, title: 'New Alpha', duration: '1 Day', price: 125, currency: 'USD', groupSizeMin: 1, groupSizeMax: 8, locations: ['Accra'], description: 'Updated.', categories: ['culture'], vibes: ['History']},
-      {slug: {current: 'beta'}, title: 'Beta', duration: '2 Hours', price: 80, currency: 'USD'},
-      {slug: {current: 'gamma'}, title: 'Gamma', duration: '3 Hours', price: 90, currency: 'USD'},
-    ],
-    featured: {items: [
-      {order: 2, tour: {slug: {current: 'alpha'}}},
-      {order: 1, tour: {slug: {current: 'beta'}}},
-      {order: 3, tour: {slug: {current: 'gamma'}}},
-    ]},
-  }}), {status: 200, headers: {'Content-Type': 'application/json'}}),
-});
-assert.equal(loaded.source, 'sanity');
-assert.equal(loaded.tours[0].title, 'New Alpha');
-assert.equal(loaded.tours[0].price, '$125');
-assert.equal(loaded.tours[0].groupSize, '1-8 People');
-assert.equal(loaded.tours[0].image, 'assets/alpha.jpg');
-assert.equal(loaded.tours[0].homeOrder, 2);
-
-await assert.rejects(
-  loadTourContent({
-    localTours,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {tours: [], featured: {items: []}}}), {status: 200}),
-  }),
-  /missing active tours/,
-);
-
-// A photo published in the Studio replaces the committed image, cropped around
-// the focal point the editor dragged. This guards the existing Sanity source
-// while the Storyblok adapter is introduced alongside it.
-const withPhoto = cardPhoto => loadTourContent({
-  localTours,
-  env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-  fetchImpl: async () => new Response(JSON.stringify({result: {
-    tours: [
-      {slug: {current: 'alpha'}, title: 'Alpha', duration: '1 Day', price: 125, cardPhoto},
-      {slug: {current: 'beta'}, title: 'Beta', duration: '2 Hours', price: 80},
-      {slug: {current: 'gamma'}, title: 'Gamma', duration: '3 Hours', price: 90},
-    ],
-    featured: {items: [
-      {order: 1, tour: {slug: {current: 'alpha'}}},
-      {order: 2, tour: {slug: {current: 'beta'}}},
-      {order: 3, tour: {slug: {current: 'gamma'}}},
-    ]},
-  }}), {status: 200, headers: {'Content-Type': 'application/json'}}),
-});
-
-const SANITY_IMAGE = 'https://cdn.sanity.io/images/p1/production/abc-4480x5600.jpg';
-let alpha = (await withPhoto({src: SANITY_IMAGE, alt: 'Guests on the boat', hotspot: {x: 0.42, y: 0.3}})).tours[0];
-assert.ok(alpha.image.startsWith(SANITY_IMAGE + '?'), 'card image should come from the Studio photo');
-assert.match(alpha.image, /crop=focalpoint/);
-assert.match(alpha.image, /fp-x=0\.4200/);
-assert.match(alpha.image, /fp-y=0\.3000/);
-assert.match(alpha.image, /w=1200&h=840|h=840&w=1200/);
-assert.match(alpha.packageImage, /h=825/);
-assert.match(alpha.packageImage, /fp-y=0\.3000/);
-assert.equal(alpha.alt, 'Guests on the boat');
-assert.equal(
-  new URL(alpha.image).searchParams.get('fp-x'),
-  new URL(alpha.packageImage).searchParams.get('fp-x'),
-  'both existing Sanity card renditions must use the same focal point',
-);
-
-alpha = (await withPhoto({src: SANITY_IMAGE, alt: 'No focal point'})).tours[0];
-assert.ok(alpha.image.includes('fit=crop'));
-assert.ok(!alpha.image.includes('crop=focalpoint'), 'a missing Sanity focal point must centre crop');
-assert.ok(!alpha.image.includes('fp-x'));
-
-alpha = (await withPhoto(null)).tours[0];
-assert.equal(alpha.image, 'assets/alpha.jpg', 'a tour with no approved photo keeps its committed image');
-assert.equal(alpha.packageImage, undefined);
-
-{
-  const cover = 'https://cdn.sanity.io/images/p1/production/def-4000x2000.jpg';
-  const load = (cardPhoto, coverPhoto) => loadTourContent({
-    localTours,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {
-      tours: [
-        {slug: {current: 'alpha'}, title: 'Alpha', duration: '1 Day', price: 125, cardPhoto, coverPhoto},
-        {slug: {current: 'beta'}, title: 'Beta', duration: '2 Hours', price: 80},
-        {slug: {current: 'gamma'}, title: 'Gamma', duration: '3 Hours', price: 90},
-      ],
-      featured: {items: [
-        {order: 1, tour: {slug: {current: 'alpha'}}},
-        {order: 2, tour: {slug: {current: 'beta'}}},
-        {order: 3, tour: {slug: {current: 'gamma'}}},
-      ]},
-    }}), {status: 200, headers: {'Content-Type': 'application/json'}}),
-  });
-
-  const cardPhoto = {src: SANITY_IMAGE, alt: 'Card', hotspot: {x: 0.5, y: 0.5}};
-  const coverPhoto = {src: cover, alt: 'Cover', hotspot: {x: 0.2, y: 0.4}};
-  let mapped = (await load(cardPhoto, coverPhoto)).tours[0];
-  assert.ok(mapped.image.startsWith(SANITY_IMAGE + '?'));
-  assert.ok(mapped.heroImage.startsWith(cover + '?'));
-  assert.match(mapped.heroImage, /w=1920/);
-  assert.match(mapped.heroImage, /fp-x=0\.2000/);
-
-  mapped = (await load(cardPhoto, null)).tours[0];
-  assert.ok(mapped.image.startsWith(SANITY_IMAGE + '?'));
-  assert.equal(mapped.heroImage, undefined, 'the existing card must remain the hero fallback');
-}
-
-{
-  const photo = number => ({
-    src: `https://cdn.sanity.io/g${number}.jpg`, alt: `Photo ${number}`, caption: `Caption ${number}`,
-    width: 800, height: 1000,
-  });
-  const withGallery = gallery => loadTourContent({
-    localTours,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {
-      tours: [
-        {slug: {current: 'alpha'}, title: 'Alpha', duration: '1 Day', price: 125, gallery},
-        {slug: {current: 'beta'}, title: 'Beta', duration: '2 Hours', price: 80},
-        {slug: {current: 'gamma'}, title: 'Gamma', duration: '3 Hours', price: 90},
-      ],
-      featured: {items: [
-        {order: 1, tour: {slug: {current: 'alpha'}}},
-        {order: 2, tour: {slug: {current: 'beta'}}},
-        {order: 3, tour: {slug: {current: 'gamma'}}},
-      ]},
-    }}), {status: 200, headers: {'Content-Type': 'application/json'}}),
-  });
-
-  assert.equal((await withGallery([photo(1), photo(2)])).tours[0].gallery, undefined,
-    'two existing Sanity photos are not a gallery');
-  const three = (await withGallery([photo(1), photo(2), photo(3)])).tours[0].gallery;
-  assert.equal(three.length, 3);
-  assert.ok(three[0].src.includes('w='), 'Sanity gallery photos keep rendition sizing');
-  assert.equal(three[0].caption, 'Caption 1');
-  assert.equal(three[0].tall, true);
+// The catalogue was gated on an environment variable until December 2026: with
+// one set, the list of tours came from elsewhere and a tour added here was
+// dropped from the build. Nothing outside this process may decide it now.
+for (const env of [
+  {},
+  {SANITY_STUDIO_PROJECT_ID: 'project-123', SANITY_STUDIO_DATASET: 'production'},
+  {SANITY_STUDIO_PROJECT_ID: 'REPLACE_WITH_PROJECT_ID'},
+]) {
+  const result = await loadTourContent({localTours, env});
+  assert.equal(result.source, 'local', 'no environment may introduce another catalogue');
+  assert.deepEqual(result.tours.map(tour => tour.slug), ['alpha', 'beta', 'gamma'],
+    'the committed catalogue is the catalogue');
 }
 
 // ── PHASE 3C: GENERIC STORYBLOK STANDARD-TOUR CONTRACT ────────────────

@@ -43,12 +43,6 @@ function renderGallery(tour) {
 function heroImageFor(tour) {
   if (tour.heroImage) return tour.heroImage;
   const card = String(tour.image || '');
-  // A Studio photo arrives already cropped to card size around its focal
-  // point. Widen it for the hero at the same crop rather than letting a
-  // 1200px card image be stretched across the top of the page.
-  if (card.includes('cdn.sanity.io')) {
-    return card.replace(/([?&])w=\d+/, '$1w=1920').replace(/([?&])h=\d+/, '$1h=1344');
-  }
   // A Storyblok card URL is a 1200x840 crop around the photo's focal point.
   // The hero band is 1920x400, so the card crop would be stretched across it
   // and cropped again by the browser, which ignores the focal point. Ask for

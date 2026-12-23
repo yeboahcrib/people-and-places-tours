@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {mkdtemp, mkdir, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {loadBookingContent, loadLocalBookingContent, TEXT_KEYS} from '../scripts/booking-source.mjs';
@@ -24,46 +27,23 @@ for (const label of [local.submitLabel, local.nextLabel]) {
 }
 
 // ── Loader contract ──
-let loaded = await loadBookingContent({localContent: local, env: {}});
+const loaded = await loadBookingContent({localContent: local});
 assert.equal(loaded.source, 'local');
 assert.equal(loaded.content.title, local.title);
 
-let requestedUrl;
-loaded = await loadBookingContent({
-  localContent: local,
-  env: {SANITY_STUDIO_PROJECT_ID: 'project-123', SANITY_STUDIO_DATASET: 'production'},
-  fetchImpl: async url => {
-    requestedUrl = url;
-    return new Response(JSON.stringify({result: {...local, title: 'Edited in Sanity'}}), {
-      status: 200,
-      headers: {'Content-Type': 'application/json'},
-    });
-  },
-});
-assert.equal(loaded.source, 'sanity');
-assert.equal(loaded.content.title, 'Edited in Sanity');
-assert(requestedUrl.includes('project-123.apicdn.sanity.io'));
-
-// Incomplete Sanity content must fail the build rather than publish gaps.
+// Incomplete committed content must fail the build rather than publish gaps.
+const rootWith = async mutate => {
+  const dir = await mkdtemp(join(tmpdir(), 'booking-'));
+  const content = structuredClone(local);
+  mutate(content);
+  await mkdir(join(dir, 'src/content'), {recursive: true});
+  await writeFile(join(dir, 'src/content/booking.json'), JSON.stringify({bookingFlow: content}));
+  return dir;
+};
 await assert.rejects(
-  loadBookingContent({
-    localContent: local,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {...local, successTitle: ''}}), {
-      status: 200,
-      headers: {'Content-Type': 'application/json'},
-    }),
-  }),
+  loadLocalBookingContent(await rootWith(c => { c.successTitle = ''; })),
   /successTitle/,
-);
-
-await assert.rejects(
-  loadBookingContent({
-    localContent: local,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response('unavailable', {status: 503}),
-  }),
-  /HTTP 503/,
+  'booking copy with an empty success title should fail the build',
 );
 
 // ── Every bound key in contact.html is actually rendered ──

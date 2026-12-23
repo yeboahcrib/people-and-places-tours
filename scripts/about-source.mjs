@@ -1,8 +1,6 @@
-import {fetchSanity} from './sanity-fetch.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
-const API_VERSION = '2026-08-02';
 
 const TEXT_KEYS = [
   'heroTitle', 'heroSubtitle',
@@ -57,42 +55,8 @@ export async function loadLocalAboutContent(projectRoot) {
   return validateAbout(file?.aboutPage, 'Local About content');
 }
 
-export async function loadAboutContent({localContent, env = process.env, fetchImpl = fetch}) {
-  const projectId = env.SANITY_STUDIO_PROJECT_ID;
-  const dataset = env.SANITY_STUDIO_DATASET || 'production';
-
-  if (!projectId || projectId === 'REPLACE_WITH_PROJECT_ID') {
-    return {content: localContent, source: 'local'};
-  }
-  if (!/^[a-z0-9-]+$/.test(projectId) || !/^[a-z0-9_-]+$/.test(dataset)) {
-    throw new Error('Sanity project or dataset configuration is invalid');
-  }
-
-  const query = `*[_id == "aboutPage"][0]{
-    ${TEXT_KEYS.join(', ')},
-    storyParagraphs,
-    missionProof[]{place, craft},
-    differenceItems[]{title, text},
-    team[]{
-      name, role, bio,
-      "photo": {
-        "src": photo.image.asset->url,
-        "alt": photo.altText,
-        "width": photo.image.asset->metadata.dimensions.width,
-        "height": photo.image.asset->metadata.dimensions.height,
-        "publicApprovalState": photo.publicApprovalState,
-        "placeholderState": photo.placeholderState
-      }
-    },
-    impactStats[]{value, label},
-    faqs[]{question, answer}
-  }`;
-  const url = `https://${projectId}.apicdn.sanity.io/v${API_VERSION}/data/query/${dataset}?query=${encodeURIComponent(query)}`;
-  const body = await fetchSanity(url, {fetchImpl, label: 'Sanity about'});
-
-  // Fail the build rather than quietly publishing the committed copy when
-  // Sanity is configured but incomplete.
-  return {content: validateAbout(body.result, 'Sanity About content'), source: 'sanity'};
+export async function loadAboutContent({localContent}) {
+  return {content: localContent, source: 'local'};
 }
 
 export {TEXT_KEYS, LIST_SHAPES};

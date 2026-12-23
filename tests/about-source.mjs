@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {mkdtemp, mkdir, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {loadAboutContent, loadLocalAboutContent, TEXT_KEYS, LIST_SHAPES} from '../scripts/about-source.mjs';
@@ -21,44 +24,30 @@ const guests = local.impactStats.find(stat => /guest/i.test(stat.label));
 assert(guests && guests.value === '300', 'approved guest figure is "300"');
 
 // ── Loader contract ──
-let loaded = await loadAboutContent({localContent: local, env: {}});
+const loaded = await loadAboutContent({localContent: local});
 assert.equal(loaded.source, 'local');
 
-let requestedUrl;
-loaded = await loadAboutContent({
-  localContent: local,
-  env: {SANITY_STUDIO_PROJECT_ID: 'project-123', SANITY_STUDIO_DATASET: 'production'},
-  fetchImpl: async url => {
-    requestedUrl = url;
-    return new Response(JSON.stringify({result: {...local, heroTitle: 'Edited in Sanity'}}), {
-      status: 200, headers: {'Content-Type': 'application/json'},
-    });
-  },
-});
-assert.equal(loaded.source, 'sanity');
-assert.equal(loaded.content.heroTitle, 'Edited in Sanity');
-assert(requestedUrl.includes('project-123.apicdn.sanity.io'));
+// The committed file is the only source of this copy, so the validator that
+// guards it is exercised against real mutations of the real file.
+const rootWith = async mutate => {
+  const dir = await mkdtemp(join(tmpdir(), 'about-'));
+  const content = structuredClone(local);
+  mutate(content);
+  await mkdir(join(dir, 'src/content'), {recursive: true});
+  await writeFile(join(dir, 'src/content/about.json'), JSON.stringify({aboutPage: content}));
+  return dir;
+};
 
 await assert.rejects(
-  loadAboutContent({
-    localContent: local,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {...local, missionBody: ''}}), {
-      status: 200, headers: {'Content-Type': 'application/json'},
-    }),
-  }),
+  loadLocalAboutContent(await rootWith(c => { c.missionBody = ''; })),
   /missionBody/,
+  'About copy with an empty mission body should fail the build',
 );
 
 await assert.rejects(
-  loadAboutContent({
-    localContent: local,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {...local, team: [{name: 'X', role: 'Y'}]}}), {
-      status: 200, headers: {'Content-Type': 'application/json'},
-    }),
-  }),
+  loadLocalAboutContent(await rootWith(c => { c.team = [{name: 'X', role: 'Y'}]; })),
   /team\[0\] is missing "bio"/,
+  'a team member with no bio should fail the build',
 );
 
 // ── Every bound key in about.html is known ──
@@ -95,7 +84,7 @@ assert(rendered.includes('data-target="42">42<'));
 // Optional by design: photography is still in progress, so a member without an
 // approved photo must keep the initials placeholder rather than a broken frame.
 const approved = {
-  src: 'https://cdn.sanity.io/images/x/y/nana.jpg', alt: 'Nana outside the office in Accra',
+  src: 'https://a.storyblok.com/f/1/nana.jpg', alt: 'Nana outside the office in Accra',
   width: 900, height: 1200, publicApprovalState: 'approved', placeholderState: 'approved',
 };
 const withPhoto = injectAboutContent(aboutHtml, {
@@ -138,14 +127,9 @@ for (const unapproved of [
 
 // A photo with no alt text fails the build rather than shipping unlabelled.
 await assert.rejects(
-  loadAboutContent({
-    localContent: local,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {
-      ...local,
-      team: [{name: 'Ada', role: 'Host', bio: 'A line.', photo: {src: 'x.jpg'}}],
-    }}), {status: 200, headers: {'Content-Type': 'application/json'}}),
-  }),
+  loadLocalAboutContent(await rootWith(c => {
+    c.team = [{name: 'Ada', role: 'Host', bio: 'A line.', photo: {src: 'x.jpg'}}];
+  })),
   /photo with no alt text/,
 );
 
@@ -163,12 +147,7 @@ assert(escaped.includes('&lt;script&gt;'));
 // The lede is the step that was missing. Losing it collapses the ladder
 // back to the shape the redesign existed to fix.
 await assert.rejects(
-  loadAboutContent({
-    localContent: local,
-    env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-    fetchImpl: async () => new Response(JSON.stringify({result: {...local, missionLede: '   '}}),
-      {status: 200, headers: {'Content-Type': 'application/json'}}),
-  }),
+  loadLocalAboutContent(await rootWith(c => { c.missionLede = '   '; })),
   /missionLede/,
 );
 
@@ -176,12 +155,7 @@ await assert.rejects(
 // would render a headless label or a nameless craft.
 for (const broken of [{place: 'Vume'}, {craft: 'Potters'}]) {
   await assert.rejects(
-    loadAboutContent({
-      localContent: local,
-      env: {SANITY_STUDIO_PROJECT_ID: 'project-123'},
-      fetchImpl: async () => new Response(JSON.stringify({result: {...local, missionProof: [broken]}}),
-        {status: 200, headers: {'Content-Type': 'application/json'}}),
-    }),
+    loadLocalAboutContent(await rootWith(c => { c.missionProof = [broken]; })),
     /missionProof/,
   );
 }

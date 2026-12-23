@@ -169,8 +169,8 @@ for (const file of generatedHtmlFiles) {
 const health = JSON.parse(await readFile(join(outputPath, 'health.json'), 'utf8'));
 assert.equal(health.status, 'ok');
 assert.equal(health.service, 'people-and-places-website');
-assert(['local', 'sanity'].includes(health.contentSource));
-assert(['local', 'sanity'].includes(health.tourContentSource));
+assert.equal(health.contentSource, 'local', 'the base layer under Storyblok is the committed content');
+assert.equal(health.tourContentSource, 'local', 'the catalogue is the committed one');
 const STORYBLOK_STANDARD_TOUR_STATES = new Set([
   'disabled',
   'missing-configuration',
@@ -346,7 +346,7 @@ for (const [pattern, description] of [
 ]) {
   assert(!pattern.test(publicOutputText), `Public build output exposes a ${description}`);
 }
-assert(['local', 'sanity'].includes(health.homepageContentSource));
+assert.equal(health.homepageContentSource, 'local', 'the homepage base is the committed content');
 assert(!Number.isNaN(Date.parse(health.builtAt)), 'health.json has an invalid build time');
 
 const generatedHome = await readFile(join(outputPath, 'index.html'), 'utf8');

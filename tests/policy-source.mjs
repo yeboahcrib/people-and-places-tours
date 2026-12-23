@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {mkdtemp, mkdir, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
 import {loadLocalPolicies, loadLocalPolicyContent, loadPolicyContent, POLICY_PAGES} from '../scripts/policy-source.mjs';
@@ -32,25 +35,23 @@ assert(
   'the policy no longer states the deposit amount, which is the term travellers ask about most',
 );
 
-// A policy that renders without its own rules is worse than no page at all.
-const emptySection = {...local, sections: [{heading: 'Empty', items: []}]};
+// A policy that renders without its own rules is worse than no page at all,
+// and the committed file is the only source there is, so it is checked here.
+const emptyRoot = await mkdtemp(join(tmpdir(), 'policy-'));
+await mkdir(join(emptyRoot, 'src/content'), {recursive: true});
+await writeFile(
+  join(emptyRoot, 'src/content/policy.json'),
+  JSON.stringify({cancellationRefund: {...local, sections: [{heading: 'Empty', items: []}]}}),
+);
 await assert.rejects(
-  async () => loadPolicyContent({
-    localContent: local,
-    env: {SANITY_STUDIO_PROJECT_ID: 'test'},
-    fetchImpl: async () => ({ok: true, json: async () => ({result: emptySection})}),
-  }),
+  loadLocalPolicyContent(emptyRoot),
   /has no terms in it/,
   'a section with no terms should fail the build',
 );
 
-// Sanity holding nothing must leave the committed policy in place rather than
-// publishing a blank legal page.
-const {content, source} = await loadPolicyContent({
-  localContent: local,
-  env: {SANITY_STUDIO_PROJECT_ID: 'test'},
-  fetchImpl: async () => ({ok: true, json: async () => ({result: null})}),
-});
+// The loader hands the committed policy through untouched; Storyblok layers
+// over the top of it later, per page.
+const {content, source} = await loadPolicyContent({localContent: local});
 assert.equal(source, 'local');
 assert.equal(content.title, local.title);
 

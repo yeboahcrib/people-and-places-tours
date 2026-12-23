@@ -33,7 +33,6 @@ assert.equal(frameDirective, 'https://challenges.cloudflare.com',
 // assertions make that failure loud at build time rather than in production.
 for (const [host, directive] of [
   ['https://challenges.cloudflare.com', 'script-src'],
-  ['https://cdn.sanity.io', 'img-src'],
   // Cloudflare injects the analytics beacon whether or not the policy allows
   // it. If blocked, the page pays for the request and records nothing, so
   // either both hosts are allowed or Web Analytics is switched off in the

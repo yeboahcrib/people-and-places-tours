@@ -53,7 +53,7 @@ const indexableFiles = [];
 const outputRoot = join(projectRoot, 'dist');
 
 // Public root files are intentionally allow-listed. This prevents internal
-// folders such as docs/, tests/, and studio/ from becoming web-accessible when
+// folders such as docs/ and tests/ from becoming web-accessible when
 // somebody adds them to the repository later.
 const publicRootExtensions = new Set(['.html', '.css', '.js']);
 const publicRootFiles = new Set([
@@ -255,9 +255,9 @@ const appliedPolicies = POLICY_PAGES.filter(page => policies[page.file].storyblo
 if (appliedPolicies.length) {
   console.log(`Storyblok: ${appliedPolicies.length} of ${POLICY_PAGES.length} policies applied.`);
 }
-const policyContentSource = POLICY_PAGES.some(page => policies[page.file].source === 'sanity')
-  ? 'sanity'
-  : 'local';
+// The base layer under Storyblok is the committed policy JSON, and now only
+// ever that. The field stays because an external monitor reads it.
+const policyContentSource = 'local';
 const {content: experienceContent, source: experienceContentSource} =
   await loadExperienceContent({localContent: localExperienceContent});
 // Founder photographs committed with the site, filled in after the content
