@@ -1,8 +1,6 @@
-import {fetchSanity} from './sanity-fetch.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
-const API_VERSION = '2026-08-02';
 
 // Every key the contact page can bind to. Keeping the list explicit means a
 // typo in Sanity (or in booking.json) fails the build instead of silently
@@ -56,36 +54,8 @@ export async function loadLocalBookingContent(projectRoot) {
   return validateBooking(file?.bookingFlow, 'Local booking content');
 }
 
-export async function loadBookingContent({localContent, env = process.env, fetchImpl = fetch}) {
-  const projectId = env.SANITY_STUDIO_PROJECT_ID;
-  const dataset = env.SANITY_STUDIO_DATASET || 'production';
-
-  if (!projectId || projectId === 'REPLACE_WITH_PROJECT_ID') {
-    return {content: localContent, source: 'local'};
-  }
-  if (!/^[a-z0-9-]+$/.test(projectId) || !/^[a-z0-9_-]+$/.test(dataset)) {
-    throw new Error('Sanity project or dataset configuration is invalid');
-  }
-
-  const query = `*[_id == "bookingFlow"][0]{
-    ${TEXT_KEYS.join(', ')},
-    trustPoints[]{icon, label},
-    nextSteps[]{title, description},
-    faqs[]{question, answer},
-    "coverPhoto": coverPhoto{
-      "src": image.asset->url,
-      "alt": altText,
-      "width": image.asset->metadata.dimensions.width,
-      "height": image.asset->metadata.dimensions.height,
-      placeholderState, publicApprovalState
-    }
-  }`;
-  const url = `https://${projectId}.apicdn.sanity.io/v${API_VERSION}/data/query/${dataset}?query=${encodeURIComponent(query)}`;
-  const body = await fetchSanity(url, {fetchImpl, label: 'Sanity booking'});
-
-  // When Sanity is configured, publish what editors approved or fail loudly —
-  // never quietly fall back to the committed copy.
-  return {content: validateBooking(body.result, 'Sanity booking content'), source: 'sanity'};
+export async function loadBookingContent({localContent}) {
+  return {content: localContent, source: 'local'};
 }
 
 export {TEXT_KEYS};

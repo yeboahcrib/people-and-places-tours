@@ -12,7 +12,7 @@ const safeRelativeUrl = value => {
 
 const safeImageUrl = value => {
   const url = String(value ?? '').trim();
-  const isExistingImage = /^(?:https:\/\/images\.unsplash\.com\/|https:\/\/cdn\.sanity\.io\/|assets\/)[^\s"']+$/i.test(url);
+  const isExistingImage = /^(?:https:\/\/images\.unsplash\.com\/|assets\/)[^\s"']+$/i.test(url);
   if (!isExistingImage && !isStoryblokEuAssetUrl(url)) throw new Error(`Unsafe tour image URL: ${url}`);
   return escapeHtml(url);
 };

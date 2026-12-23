@@ -1,8 +1,6 @@
-import {fetchSanity} from './sanity-fetch.mjs';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 
-const API_VERSION = '2026-08-02';
 
 // Names only, by design. The founders' tour document lists these without
 // prices or descriptions because each is arranged around the guest, so the
@@ -29,24 +27,6 @@ export async function loadLocalExperienceContent(projectRoot) {
   return validate(file, 'Local add-on content');
 }
 
-export async function loadExperienceContent({localContent, env = process.env, fetchImpl = fetch}) {
-  const projectId = env.SANITY_STUDIO_PROJECT_ID;
-  const dataset = env.SANITY_STUDIO_DATASET || 'production';
-  if (!projectId || projectId === 'REPLACE_WITH_PROJECT_ID') return {content: localContent, source: 'local'};
-  if (!/^[a-z0-9-]+$/.test(projectId) || !/^[a-z0-9_-]+$/.test(dataset)) {
-    throw new Error('Sanity project or dataset configuration is invalid');
-  }
-
-  const query = '*[_type == "localExperience" && active == true]|order(order asc){name, order}';
-  const url = `https://${projectId}.apicdn.sanity.io/v${API_VERSION}/data/query/${dataset}?query=${encodeURIComponent(query)}`;
-  const body = await fetchSanity(url, {fetchImpl, label: 'Sanity add-on'});
-
-  // Switching every add-on off is a decision an editor is allowed to make;
-  // an empty response should take the section down, not fall back to a list
-  // they have just removed.
-  if (!Array.isArray(body.result)) return {content: localContent, source: 'local'};
-  return {
-    content: validate({minimumGroup: localContent.minimumGroup, experiences: body.result}, 'Sanity add-on content'),
-    source: 'sanity',
-  };
+export async function loadExperienceContent({localContent}) {
+  return {content: localContent, source: 'local'};
 }

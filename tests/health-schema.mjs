@@ -18,13 +18,13 @@ import {describeSourceView} from '../scripts/health-source-view.mjs';
 // ── The derived view, as a pure function ──
 
 const base = {
-  contentSource: 'sanity',
-  homepageContentSource: 'sanity',
-  aboutContentSource: 'sanity',
-  bookingContentSource: 'sanity',
-  policyContentSource: 'sanity',
-  experienceContentSource: 'sanity',
-  tourContentSource: 'sanity',
+  contentSource: 'local',
+  homepageContentSource: 'local',
+  aboutContentSource: 'local',
+  bookingContentSource: 'local',
+  policyContentSource: 'local',
+  experienceContentSource: 'local',
+  tourContentSource: 'local',
   storyblokHomepageSource: 'applied',
   storyblokAboutSource: 'applied',
   storyblokContactSource: 'applied',
@@ -38,7 +38,7 @@ const base = {
   const view = describeSourceView(base);
   for (const area of ['homepage', 'about', 'contact', 'globals']) {
     assert.equal(view[area].effective, 'storyblok', `${area} did not report Storyblok as effective`);
-    assert.equal(view[area].base, 'sanity', `${area} lost its base source`);
+    assert.equal(view[area].base, 'local', `${area} lost its base source`);
     assert.equal(view[area].storyblok, 'applied');
   }
   assert.equal(view.policies.effective, 'storyblok');
@@ -53,7 +53,7 @@ const base = {
 for (const state of ['disabled', 'missing-configuration', 'unavailable', 'unauthorized',
   'invalid-content', 'editorial-suppressed', 'missing-story', 'not-applicable', '', undefined]) {
   const view = describeSourceView({...base, storyblokHomepageSource: state});
-  assert.equal(view.homepage.effective, 'sanity',
+  assert.equal(view.homepage.effective, 'local',
     `a homepage in state "${state}" was reported as shipping Storyblok`);
   assert.equal(view.homepage.storyblok, state, 'the adapter state must be passed through verbatim');
 }
@@ -68,7 +68,7 @@ for (const state of ['disabled', 'missing-configuration', 'unavailable', 'unauth
 
   const none = describeSourceView({...base,
     storyblokPolicySources: {privacy: 'disabled', terms: 'disabled'}});
-  assert.equal(none.policies.effective, 'sanity');
+  assert.equal(none.policies.effective, 'local');
   assert.equal(none.policies.appliedCount, 0);
 }
 
@@ -77,9 +77,9 @@ for (const state of ['disabled', 'missing-configuration', 'unavailable', 'unauth
   assert.equal(describeSourceView({...base,
     storyblokFallback: {...base.storyblokFallback, appliedCount: 13, attempted: 13}}).tours.effective, 'storyblok');
   assert.equal(describeSourceView({...base,
-    storyblokFallback: {...base.storyblokFallback, appliedCount: 0, attempted: 13}}).tours.effective, 'sanity');
+    storyblokFallback: {...base.storyblokFallback, appliedCount: 0, attempted: 13}}).tours.effective, 'local');
   const off = describeSourceView({...base, storyblokFallback: {mode: 'migration', attempted: 0, appliedCount: 0}});
-  assert.equal(off.tours.effective, 'sanity');
+  assert.equal(off.tours.effective, 'local');
   assert.equal(off.tours.fallbackCount, 0, 'a build that attempted nothing has nothing on fallback');
 }
 
@@ -111,7 +111,7 @@ for (const [mode, enforced] of [['migration', false], ['production', true]]) {
     'the experiences entry lost the note saying how narrow it is');
   // And it falls back like everything else.
   const off = describeSourceView({...base, storyblokExperiencesSource: 'disabled'});
-  assert.equal(off.experiences.effective, 'sanity');
+  assert.equal(off.experiences.effective, 'local');
 }
 
 // ── The emitted file ──
@@ -135,8 +135,8 @@ for (const field of LEGACY_FIELDS) {
 }
 for (const field of ['contentSource', 'tourContentSource', 'homepageContentSource',
   'aboutContentSource', 'bookingContentSource', 'policyContentSource', 'experienceContentSource']) {
-  assert(['local', 'sanity'].includes(health[field]),
-    `${field} must keep its local/sanity contract, saw "${health[field]}"`);
+  assert.equal(health[field], 'local',
+    `${field} must report the committed base layer, saw "${health[field]}"`);
 }
 
 // Tour diagnostics are preserved exactly: the derived view may summarise them

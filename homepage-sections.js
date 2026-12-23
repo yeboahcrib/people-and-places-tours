@@ -383,7 +383,7 @@
   // pasted in.
   //
   // Adding a fifth layout means adding a renderer here and an option to the
-  // `layout` list in studio/schemaTypes/documents/flexibleSection.ts. The
+  // `layout` list in FLEX_LAYOUTS (scripts/homepage-source.mjs). The
   // contract between the two is asserted by tests/homepage-layouts.mjs.
 
   const flexSecondaryButton = data => data.tone === 'dark' ? 'btn-ghost' : 'btn-outline-dark';
