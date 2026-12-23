@@ -37,6 +37,24 @@ for (const tour of multiDay) {
     `${tour.slug} states ${stated[0]} on its page and ${tour.depositAmount} in the catalogue`);
 }
 
+// A tour that still has a committed page of its own states the figure in that
+// file, and it may not contradict the catalogue either. Just Go Ghana is one:
+// it stays outside the CMS until its photography is approved.
+const {readdir} = await import('node:fs/promises');
+const root = new URL('../', import.meta.url);
+const committedPages = (await readdir(root)).filter(name => name.endsWith('.html'));
+for (const tour of multiDay) {
+  const file = tour.detailUrl;
+  if (!committedPages.includes(file)) continue;
+  const html = await readFile(new URL(file, root), 'utf8');
+  const note = html.match(/<p class="deposit-note">([\s\S]*?)<\/p>/);
+  if (!note) continue;
+  const stated = note[1].match(/\$([0-9,]+)/);
+  assert(stated, `${file} has a deposit note that states no figure, though ${tour.slug} secures at $${tour.depositAmount}`);
+  assert.equal(Number(stated[1].replace(/,/g, '')), tour.depositAmount,
+    `${file} states ${stated[0]} and the catalogue says $${tour.depositAmount}`);
+}
+
 // ── The sentence the policy pages get ─────────────────────────────────
 
 const two = [{title: 'Ghana at 70', amount: 300}, {title: 'Just Go Ghana', amount: 400}];
