@@ -27,12 +27,15 @@ for (const value of Object.values(STORYBLOK_TOUR_AUTHORITY)) {
   assert(['authoritative', 'pending'].includes(value), 'only two states are allowed');
 }
 
-// The three asset-blocked products stay pending. A Storyblok draft existing is
-// not grounds for promotion, which is exactly why this file is written by hand.
-for (const slug of ['accra-food', 'volta-community', 'just-go-ghana']) {
+// The asset-blocked products stay pending. A Storyblok draft existing is not
+// grounds for promotion, which is exactly why this file is written by hand.
+// Just Go Ghana left this list on 23 December 2026, when its photograph was
+// published and the overview that lived only in its hand-written page moved
+// into the CMS.
+for (const slug of ['accra-food', 'volta-community']) {
   assert.equal(authorityFor(slug), 'pending', `${slug} is asset-blocked and must stay pending`);
 }
-assert.equal(Object.values(STORYBLOK_TOUR_AUTHORITY).filter(v => v === 'authoritative').length, 11);
+assert.equal(Object.values(STORYBLOK_TOUR_AUTHORITY).filter(v => v === 'authoritative').length, 12);
 // An unknown slug must never be treated as owned by Storyblok.
 assert.equal(authorityFor('not-a-tour'), 'pending');
 assert.equal(isAuthoritative('cape-coast'), true);
@@ -194,15 +197,34 @@ const slugsIn = result => result.tours.map(t => t.slug);
     'migration keeps its existing vocabulary');
 }
 
-// --- The one multi-day record follows the same rules, and is pending.
+// --- The multi-day records follow the same rules. Both are authoritative
+// since 23 December 2026, so a missing story is a withdrawal for either of
+// them: the trip leaves the catalogue rather than reverting to a fallback an
+// editor thought they had taken down.
 {
   const mdBase = [{slug: 'just-go-ghana', title: 'COMMITTED just-go-ghana', detailUrl: 'just-go-ghana.html', image: 'assets/j.jpg', packageOrder: 0}];
   const r = await loadStoryblokMultiDayTours({
     baseTours: mdBase, env, logger: {warn(){}},
     fetchImpl: responder({'just-go-ghana': 'missing'}), authoritativeDelivery: true,
   });
-  assert.equal(r.sourcesBySlug['just-go-ghana'], 'pending-not-migrated');
-  assert.equal(r.tours.length, 1, 'Just Go Ghana is pending and keeps its fallback');
+  assert.equal(r.sourcesBySlug['just-go-ghana'], 'withdrawn');
+  assert.equal(r.tours.length, 0, 'a withdrawn multi-day trip leaves the catalogue');
+}
+
+// A multi-day slug the authority file does not name is pending by default, and
+// keeps whatever the build already had. This is the state Just Go Ghana was in
+// until its photograph was approved.
+{
+  const mdBase = [{slug: 'unmigrated-trip', title: 'COMMITTED unmigrated', detailUrl: 'unmigrated-trip.html', image: 'assets/u.jpg', packageOrder: 0}];
+  const r = await loadStoryblokMultiDayTours({
+    baseTours: mdBase, env, logger: {warn(){}},
+    registry: [{slug: 'unmigrated-trip', fullSlug: 'tours/multi-day-experiences/unmigrated-trip'}],
+    // The shared responder only knows the real registries, so this scenario
+    // answers for itself: no story at that path.
+    fetchImpl: async () => new Response('', {status: 404}), authoritativeDelivery: true,
+  });
+  assert.equal(r.sourcesBySlug['unmigrated-trip'], 'pending-not-migrated');
+  assert.equal(r.tours.length, 1, 'a pending trip keeps its fallback');
 }
 
 // --- Delivery separation: which content, read with which credential.
