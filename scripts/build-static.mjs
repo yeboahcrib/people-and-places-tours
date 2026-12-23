@@ -585,6 +585,10 @@ const buildHealth = {
   // lets tests/build-output.mjs check the grid against the catalogue that
   // built it rather than against a number frozen into the test.
   tourCount: tours.length,
+  // Not the same number once a tour is withdrawn: it keeps its catalogue entry
+  // so its page still builds for anyone holding the link, but it leaves the
+  // grid. This is what a visitor can actually choose from.
+  toursOnSale: tours.filter(tour => tour.packageOrder !== undefined).length,
   homepageContentSource,
   storyblokHomepageSource: storyblokHomepage.source,
   storyblokAboutSource: storyblokAbout.source,

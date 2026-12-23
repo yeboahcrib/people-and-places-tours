@@ -161,11 +161,21 @@ export function metaDescription(text, limit = 160) {
   return flat.slice(0, space > 0 ? space : limit).replace(/[,;:\s]+$/, '') + '…';
 }
 
+/**
+ * A tour is on sale if it has a packageOrder. That one field decides whether
+ * the packages grid and the enquiry dropdown carry it, so it decides this too:
+ * suggesting a trip we no longer sell is worse than suggesting nothing, and a
+ * withdrawn tour whose page we keep for old links must not be advertised from
+ * every other page.
+ */
+const onSale = tour => tour?.packageOrder !== undefined;
+
 function relatedTours(tour, catalogue) {
-  const sameCategory = catalogue.filter(other =>
+  const offered = catalogue.filter(onSale);
+  const sameCategory = offered.filter(other =>
     other.slug !== tour.slug
     && (other.categories || []).some(category => (tour.categories || []).includes(category)));
-  const rest = catalogue.filter(other => other.slug !== tour.slug && !sameCategory.includes(other));
+  const rest = offered.filter(other => other.slug !== tour.slug && !sameCategory.includes(other));
   return [...sameCategory, ...rest].slice(0, 3);
 }
 
@@ -227,7 +237,11 @@ export function renderTourPage({template, tour, catalogue}) {
     // a search result will actually display.
     META_DESCRIPTION: escapeHtml(seo.description
       || metaDescription(tour.pageIntro || tour.description || '')),
-    ROBOTS_META: seo.indexing === 'noindex' ? '<meta name="robots" content="noindex,follow" />' : '',
+    // A withdrawn tour keeps its page for anyone holding the link, but nothing
+    // invites a crawler to it: noindex also drops it from the generated
+    // sitemap, which is built from the pages that do not carry this tag.
+    ROBOTS_META: seo.indexing === 'noindex' || !onSale(tour)
+      ? '<meta name="robots" content="noindex,follow" />' : '',
     WATERMARK: escapeHtml(tour.heroWatermark || tour.title.toUpperCase()),
     TAGS: (tour.vibes || []).slice(0, 2).map(vibe => `<span class="tag">${escapeHtml(vibe)}</span>`).join(''),
     META_ROW: metaRow,

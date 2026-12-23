@@ -2182,8 +2182,8 @@ body.page-entering {
    fit, the last chip now fades instead of ending in a hard vertical cut, so a
    clipped edge reads as "scroll me" rather than as a broken pill. */
 /* The closing invitation on a tour page. Shared rather than inline in the tour
-   template, because just-go-ghana.html is a committed page rather than a
-   generated one and needs the same block. */
+   template: it was written when just-go-ghana.html was a committed page, and
+   it stays shared now that every tour page is generated. */
 .tour-closing { background: var(--black); padding: 4rem 0 5rem; }
 .tour-closing-inner { max-width: 720px; margin: 0 auto; padding: 0 var(--sp-3); text-align: center; }
 .tour-closing-eyebrow {

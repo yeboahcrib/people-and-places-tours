@@ -49,9 +49,10 @@ async function withPage(browser, path, callback) {
     // Derived from the catalog for the same reason as the craft filter below:
     // switching a tour off in the CMS is an editor's decision and must not
     // read as a broken build.
-    const catalogSize = await page.evaluate(() => (window.PEOPLE_PLACES_TOURS || []).length);
+    const catalogSize = await page.evaluate(() =>
+      (window.PEOPLE_PLACES_TOURS || []).filter(tour => tour.packageOrder !== undefined).length);
     assert(cards === 0, `expected no homepage trip cards, got ${cards}`);
-    assert(catalogSize > 0, 'catalog is empty');
+    assert(catalogSize > 0, 'catalog has no tours on sale');
     assert(searchItems === catalogSize, `expected ${catalogSize} command palette items, got ${searchItems}`);
 
     // The built site strips .html from internal links, so this matches both
@@ -86,10 +87,15 @@ async function withPage(browser, path, callback) {
     await expectPageHeroImage(page, 'packages page hero');
 
     await page.waitForSelector('.tour-card');
-    const catalogSize = await page.evaluate(() => (window.PEOPLE_PLACES_TOURS || []).length);
+    // The grid shows the tours on sale. A withdrawn tour stays in the
+    // catalogue so its page can still be built for anyone holding the link,
+    // and `packageOrder` is what says a tour is for sale, so counting the
+    // whole catalogue here would fail the moment one is withdrawn.
+    const onSale = await page.evaluate(() =>
+      (window.PEOPLE_PLACES_TOURS || []).filter(tour => tour.packageOrder !== undefined).length);
     const allCards = await page.locator('.tour-card').count();
-    assert(catalogSize > 0, 'catalog is empty');
-    assert(allCards === catalogSize, `expected ${catalogSize} package tour cards, got ${allCards}`);
+    assert(onSale > 0, 'catalog has no tours on sale');
+    assert(allCards === onSale, `expected ${onSale} package tour cards, got ${allCards}`);
 
     const firstCardImage = page.locator('.tour-card-img img').first();
     assert(await firstCardImage.getAttribute('width') === '800', 'package tour card image is missing width');
@@ -107,7 +113,7 @@ async function withPage(browser, path, callback) {
     await page.locator('[data-destination-filter]').selectOption('all');
     await page.waitForTimeout(250);
     const visibleAll = await page.locator('.tour-card:visible').count();
-    assert(visibleAll === catalogSize, `expected ${catalogSize} visible tours after reset, got ${visibleAll}`);
+    assert(visibleAll === onSale, `expected ${onSale} visible tours after reset, got ${visibleAll}`);
   });
 
   await withPage(browser, '/packages.html?category=craft', async page => {

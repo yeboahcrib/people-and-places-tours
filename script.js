@@ -178,8 +178,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = document.getElementById('cmd-list');
     if (!list || tours.length === 0) return;
 
+    // Only what is on sale. A withdrawn tour keeps its catalogue entry so its
+    // page still builds for anyone holding the link, but offering it in site
+    // search would put it back in front of people who are still choosing.
     list.innerHTML = tours
-      .slice()
+      .filter(tour => tour.packageOrder !== undefined)
       .sort((a, b) => (a.packageOrder ?? 999) - (b.packageOrder ?? 999))
       .map(tour => `
         <li><a class="cmd-item" href="${escapeHtml(hrefForPage(tour.detailUrl))}">
